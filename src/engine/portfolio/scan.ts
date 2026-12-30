@@ -60,7 +60,23 @@ export async function inspectMint(mint: string, balance?: { raw: string; account
     accounts: balance?.accounts ?? 0,
     program: balance?.program ?? "spl-token",
   };
-  return buildAsset(row, chain.get(key) ?? null, metas.tokens.get(key) ?? null, prices.quotes.get(key) ?? null, metas.error ? "unavailable" : metas.tokens.has(key) ? "ok" : "missing", metaObservedAt());
+  const asset = buildAsset(row, chain.get(key) ?? null, metas.tokens.get(key) ?? null, prices.quotes.get(key) ?? null, metas.error ? "unavailable" : metas.tokens.has(key) ? "ok" : "missing", metaObservedAt());
+  if (asset.kind !== "native" && asset.price.usd != null) {
+    const dex = await dexPrice(asset.mint);
+    const check = classifyPrice({
+      jupiterUsd: asset.price.usd,
+      jupiterFresh: asset.price.freshness === "live",
+      otherUsd: dex.usd,
+      liquidityUsd: asset.metadata.liquidityUsd,
+    });
+    asset.priceCheck = {
+      level: check.level,
+      reason: check.reason,
+      sources: dex.usd == null ? ["Jupiter Price API V3"] : ["Jupiter Price API V3", "DexScreener"],
+      observedAt: dex.observedAt,
+    };
+  }
+  return asset;
 }
 
 async function run(address: string): Promise<PortfolioReport> {

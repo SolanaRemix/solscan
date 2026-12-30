@@ -14,14 +14,22 @@ export function peekAsset(mint: string): AssetRecord | null {
   return null;
 }
 
+function freshCache(address: string | null) {
+  if (!address) return null;
+  const hit = CACHE.get(address);
+  if (!hit || hit.report.address !== address || Date.now() - hit.at >= REFRESH_MS) return null;
+  return hit;
+}
+
 export function usePortfolio(address: string | null) {
-  const [report, setReport] = useState<PortfolioReport | null>(null);
+  const seed = freshCache(address);
+  const [report, setReport] = useState<PortfolioReport | null>(seed?.report ?? null);
   const [preview, setPreview] = useState<PortfolioPreview | null>(null);
-  const [phase, setPhase] = useState<"idle" | "loading" | "ready" | "error">("idle");
-  const [error, setError] = useState<string | null>(null);
+  const [phase, setPhase] = useState<"idle" | "loading" | "ready" | "error">(seed ? (seed.report.ok ? "ready" : "error") : address ? "loading" : "idle");
+  const [error, setError] = useState<string | null>(seed && !seed.report.ok ? (seed.report.error ?? "Scan failed") : null);
   const [tick, setTick] = useState(0);
   const [now, setNow] = useState(() => Date.now());
-  const [fetchedAt, setFetchedAt] = useState<number | null>(null);
+  const [fetchedAt, setFetchedAt] = useState<number | null>(seed?.at ?? null);
 
   useEffect(() => {
     const id = window.setInterval(() => setNow(Date.now()), 1000);
@@ -40,11 +48,20 @@ export function usePortfolio(address: string | null) {
 
     let cancel = false;
     let timer = 0;
-    setReport(null);
-    setPreview(null);
-    setFetchedAt(null);
-    setError(null);
-    setPhase("loading");
+    const hit = !tick ? freshCache(address) : null;
+    if (hit) {
+      setReport(hit.report);
+      setFetchedAt(hit.at);
+      setPreview(null);
+      setError(hit.report.ok ? null : (hit.report.error ?? "Scan failed"));
+      setPhase(hit.report.ok ? "ready" : "error");
+    } else {
+      setReport(null);
+      setPreview(null);
+      setFetchedAt(null);
+      setError(null);
+      setPhase("loading");
+    }
 
     const apply = (next: PortfolioReport, at: number) => {
       if (!shouldApplyReport(address, next.address, cancel)) return;

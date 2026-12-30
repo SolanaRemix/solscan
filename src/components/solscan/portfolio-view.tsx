@@ -1,10 +1,12 @@
 import { Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import type { AssetRecord, PortfolioPreview, PortfolioReport, PressureWindowId } from "@/engine/types";
+import { readExit } from "@/engine/pricing/liquidity";
 import { Gauge } from "./gauge";
-import { money, short, signedPct, unitPrice } from "./format";
+import { money, quoteLabel, short, signedPct, unitPrice } from "./format";
 import { HoldingRow, PressureScale, WindowSwitch } from "./pressure-scale";
 import { TokenIcon } from "./token-icon";
+import { useSession } from "./store";
 import { splitWealth } from "@/engine/scoring/wealth";
 
 export function PortfolioSummary({
@@ -300,6 +302,9 @@ function Row({ label, value }: { label: string; value: string }) {
 export function AssetInvestigation({ asset }: { asset: AssetRecord }) {
   const [copied, setCopied] = useState(false);
   const [windowId, setWindowId] = useState<PressureWindowId>("5m");
+  const watching = useSession((state) => state.watch.some((row) => row.mint === asset.mint));
+  const toggleWatch = useSession((state) => state.toggleWatch);
+  const exit = readExit({ kind: asset.kind, valueUsd: asset.valueUsd, liquidityUsd: asset.metadata.liquidityUsd });
   const actionable = asset.findings.filter((row) => row.severity !== "INFORMATIONAL");
   const notes = asset.findings.filter((row) => row.severity === "INFORMATIONAL");
   async function copyMint() {
@@ -328,7 +333,7 @@ export function AssetInvestigation({ asset }: { asset: AssetRecord }) {
         </p>
         <p className="mt-1 text-xs text-faint">
           Price source {asset.price.source}
-          {asset.price.blockId != null ? ` · block ${asset.price.blockId}` : ""} · {asset.price.freshness} · {asset.price.observedAt}
+          {asset.price.blockId != null ? ` · block ${asset.price.blockId}` : ""} · {quoteLabel(asset.price.freshness)} · {asset.price.observedAt}
         </p>
         <div className="mt-4">
           <WindowSwitch value={windowId} onChange={setWindowId} />
@@ -355,6 +360,15 @@ export function AssetInvestigation({ asset }: { asset: AssetRecord }) {
             </button>
           ) : null}
           {asset.kind !== "native" ? (
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={() => toggleWatch({ mint: asset.mint, symbol: asset.symbol, name: asset.name })}
+            >
+              {watching ? "Remove watch" : "Watch mint"}
+            </button>
+          ) : null}
+          {asset.kind !== "native" ? (
             <a className="btn btn-ghost" href={`https://explorer.solana.com/address/${asset.mint}`} target="_blank" rel="noreferrer">
               Solana Explorer
             </a>
@@ -376,6 +390,8 @@ export function AssetInvestigation({ asset }: { asset: AssetRecord }) {
           <Row label="Holders" value={asset.metadata.holderCount == null ? "UNKNOWN" : asset.metadata.holderCount.toLocaleString()} />
           <Row label="Top-holder share" value={asset.metadata.topHoldersPct == null ? "UNKNOWN" : `${asset.metadata.topHoldersPct.toFixed(1)}%`} />
           <Row label="Reported liquidity" value={asset.metadata.liquidityUsd == null ? "UNKNOWN" : money(asset.metadata.liquidityUsd)} />
+          <Row label="Exit read" value={`${exit.label}. ${exit.detail}`} />
+          <Row label="Price agreement" value={asset.priceCheck ? `${asset.priceCheck.level}. ${asset.priceCheck.reason}` : "No second source was checked for this row."} />
           <Row label="Creator wallet" value={asset.metadata.devAddress ?? "UNKNOWN"} />
           <Row label="Metadata" value={`${asset.metadata.status} · ${asset.metadata.source}`} />
         </dl>

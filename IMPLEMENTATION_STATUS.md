@@ -32,7 +32,12 @@ VERIFIED means a live response or simulation was observed, not merely that code 
 | Admin RBAC, fee writes, denylist edits | BLOCKED | Operator page is read-only | No accounts |
 | Helius DAS | BLOCKED | Not required | Compressed NFT inventory is not claimed |
 | Shared database | BLOCKED | History and the last pasted address stay in `localStorage` | See DATABASE_SCHEMA.md |
-| Production host | BLOCKED | `a48e999` is on `main`. https://solscan.grok.me was fetched after that push and still served the previous Quantum shell: Intelligence in the nav and the sentence “Polled Jupiter prices. Never marked live.” The 5m/1h/6h/24h pressure scale was not on that page | The host has not picked up the pressure-scale commit |
+| Command desk | INTEGRATED | `/desk` links Overview, Portfolio, Security, scanner, liquidity, NFTs, accounts, radar, watchlist, sources, settings, and the read-only operator page | — |
+| Liquidity read | TESTED | `readExit` refuses to call missing depth a lock. Thin pools and oversized positions are labeled from Jupiter's reported liquidity | Lock status is not on-chain in this scan |
+| Data sources | INTEGRATED | `/sources` shows CONNECTED, UNAVAILABLE, NOT CHECKED, or NOT CONFIGURED. Polled data is not marked LIVE | — |
+| Watchlist | IMPLEMENTED | Mints saved in this browser from a token page. No push alert | — |
+| Scan reuse | IMPLEMENTED | A fresh report stays in the tab for 60 seconds across page changes. Wallet changes still drop it | Not a shared database |
+| Single-mint price check | IMPLEMENTED | Opening a mint calls DexScreener once when Jupiter priced it | — |
 
 ## Source map
 

@@ -54,6 +54,12 @@ export function signedPct(value: number | null) {
   return `${sign}${value.toFixed(1)}%`;
 }
 
+export function quoteLabel(freshness: "live" | "stale" | "unpriced") {
+  if (freshness === "unpriced") return "UNPRICED";
+  if (freshness === "stale") return "STALE";
+  return "DELAYED";
+}
+
 export function looksLikeAddress(value: string) {
   return /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(value.trim());
 }

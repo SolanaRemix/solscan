@@ -12,13 +12,17 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AssetRouteImport } from './routes/asset'
+import { Route as DeskRouteImport } from './routes/desk'
+import { Route as LiquidityRouteImport } from './routes/liquidity'
 import { Route as NftRouteImport } from './routes/nft'
 import { Route as PortfolioRouteImport } from './routes/portfolio'
 import { Route as RadarRouteImport } from './routes/radar'
 import { Route as ScanRouteImport } from './routes/scan'
 import { Route as SecurityRouteImport } from './routes/security'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as SourcesRouteImport } from './routes/sources'
 import { Route as WalletRouteImport } from './routes/wallet'
+import { Route as WatchRouteImport } from './routes/watch'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -33,6 +37,16 @@ const AdminRoute = AdminRouteImport.update({
 const AssetRoute = AssetRouteImport.update({
   id: '/asset',
   path: '/asset',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DeskRoute = DeskRouteImport.update({
+  id: '/desk',
+  path: '/desk',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LiquidityRoute = LiquidityRouteImport.update({
+  id: '/liquidity',
+  path: '/liquidity',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NftRoute = NftRouteImport.update({
@@ -65,9 +79,19 @@ const SettingsRoute = SettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SourcesRoute = SourcesRouteImport.update({
+  id: '/sources',
+  path: '/sources',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WalletRoute = WalletRouteImport.update({
   id: '/wallet',
   path: '/wallet',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WatchRoute = WatchRouteImport.update({
+  id: '/watch',
+  path: '/watch',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -75,38 +99,50 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/asset': typeof AssetRoute
+  '/desk': typeof DeskRoute
+  '/liquidity': typeof LiquidityRoute
   '/nft': typeof NftRoute
   '/portfolio': typeof PortfolioRoute
   '/radar': typeof RadarRoute
   '/scan': typeof ScanRoute
   '/security': typeof SecurityRoute
   '/settings': typeof SettingsRoute
+  '/sources': typeof SourcesRoute
   '/wallet': typeof WalletRoute
+  '/watch': typeof WatchRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/asset': typeof AssetRoute
+  '/desk': typeof DeskRoute
+  '/liquidity': typeof LiquidityRoute
   '/nft': typeof NftRoute
   '/portfolio': typeof PortfolioRoute
   '/radar': typeof RadarRoute
   '/scan': typeof ScanRoute
   '/security': typeof SecurityRoute
   '/settings': typeof SettingsRoute
+  '/sources': typeof SourcesRoute
   '/wallet': typeof WalletRoute
+  '/watch': typeof WatchRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/asset': typeof AssetRoute
+  '/desk': typeof DeskRoute
+  '/liquidity': typeof LiquidityRoute
   '/nft': typeof NftRoute
   '/portfolio': typeof PortfolioRoute
   '/radar': typeof RadarRoute
   '/scan': typeof ScanRoute
   '/security': typeof SecurityRoute
   '/settings': typeof SettingsRoute
+  '/sources': typeof SourcesRoute
   '/wallet': typeof WalletRoute
+  '/watch': typeof WatchRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -114,50 +150,66 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/asset'
+    | '/desk'
+    | '/liquidity'
     | '/nft'
     | '/portfolio'
     | '/radar'
     | '/scan'
     | '/security'
     | '/settings'
+    | '/sources'
     | '/wallet'
+    | '/watch'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/admin'
     | '/asset'
+    | '/desk'
+    | '/liquidity'
     | '/nft'
     | '/portfolio'
     | '/radar'
     | '/scan'
     | '/security'
     | '/settings'
+    | '/sources'
     | '/wallet'
+    | '/watch'
   id:
     | '__root__'
     | '/'
     | '/admin'
     | '/asset'
+    | '/desk'
+    | '/liquidity'
     | '/nft'
     | '/portfolio'
     | '/radar'
     | '/scan'
     | '/security'
     | '/settings'
+    | '/sources'
     | '/wallet'
+    | '/watch'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
   AssetRoute: typeof AssetRoute
+  DeskRoute: typeof DeskRoute
+  LiquidityRoute: typeof LiquidityRoute
   NftRoute: typeof NftRoute
   PortfolioRoute: typeof PortfolioRoute
   RadarRoute: typeof RadarRoute
   ScanRoute: typeof ScanRoute
   SecurityRoute: typeof SecurityRoute
   SettingsRoute: typeof SettingsRoute
+  SourcesRoute: typeof SourcesRoute
   WalletRoute: typeof WalletRoute
+  WatchRoute: typeof WatchRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -181,6 +233,20 @@ declare module '@tanstack/react-router' {
       path: '/asset'
       fullPath: '/asset'
       preLoaderRoute: typeof AssetRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/desk': {
+      id: '/desk'
+      path: '/desk'
+      fullPath: '/desk'
+      preLoaderRoute: typeof DeskRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/liquidity': {
+      id: '/liquidity'
+      path: '/liquidity'
+      fullPath: '/liquidity'
+      preLoaderRoute: typeof LiquidityRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/nft': {
@@ -225,11 +291,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sources': {
+      id: '/sources'
+      path: '/sources'
+      fullPath: '/sources'
+      preLoaderRoute: typeof SourcesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/wallet': {
       id: '/wallet'
       path: '/wallet'
       fullPath: '/wallet'
       preLoaderRoute: typeof WalletRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/watch': {
+      id: '/watch'
+      path: '/watch'
+      fullPath: '/watch'
+      preLoaderRoute: typeof WatchRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -239,13 +319,17 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
   AssetRoute: AssetRoute,
+  DeskRoute: DeskRoute,
+  LiquidityRoute: LiquidityRoute,
   NftRoute: NftRoute,
   PortfolioRoute: PortfolioRoute,
   RadarRoute: RadarRoute,
   ScanRoute: ScanRoute,
   SecurityRoute: SecurityRoute,
   SettingsRoute: SettingsRoute,
+  SourcesRoute: SourcesRoute,
   WalletRoute: WalletRoute,
+  WatchRoute: WatchRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

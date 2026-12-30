@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Hexagon, KeyRound, LayoutDashboard, Settings, Shield, Wallet } from "lucide-react";
+import { Hexagon, KeyRound, LayoutDashboard, LayoutGrid, Settings, Shield, Wallet } from "lucide-react";
 import { useEffect } from "react";
 import { cn } from "@/lib/cn";
 import { short } from "./format";
@@ -24,6 +24,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <Item to="/security" label="Security" icon={Shield} active={path === "/security"} />
           <NftItem active={path === "/nft"} />
           <AccountItem active={path === "/wallet"} />
+          <Item to="/desk" label="Desk" icon={LayoutGrid} active={path === "/desk" || path === "/sources" || path === "/liquidity" || path === "/watch" || path === "/scan" || path === "/radar"} />
         </nav>
         <Link to="/settings" className={cn("mt-auto flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm", path === "/settings" ? "text-cyan" : "text-faint")}>
           <Settings className="size-4" />
@@ -37,6 +38,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <Brand compact />
           </div>
           <div className="ml-auto flex items-center gap-2">
+            <Link to="/desk" className="btn btn-ghost px-3 lg:hidden">
+              Desk
+            </Link>
             <Link to="/settings" aria-label="Settings" className="btn btn-ghost size-11 px-0">
               <Settings className="size-4" />
             </Link>
@@ -78,7 +82,7 @@ function Brand({ compact = false }: { compact?: boolean }) {
   );
 }
 
-function Item({ to, label, icon: Icon, active }: { to: "/" | "/portfolio" | "/security"; label: string; icon: typeof Shield; active: boolean }) {
+function Item({ to, label, icon: Icon, active }: { to: "/" | "/portfolio" | "/security" | "/desk"; label: string; icon: typeof Shield; active: boolean }) {
   return (
     <Link to={to} className={cn("flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm", active ? "bg-panel text-cyan" : "text-muted")}>
       <Icon className="size-4" />

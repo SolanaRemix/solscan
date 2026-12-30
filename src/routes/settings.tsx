@@ -31,6 +31,21 @@ function SettingsPage() {
       <section className="card mt-4 p-4 text-sm">
         <h2 className="font-semibold">More tools</h2>
         <div className="mt-3 grid gap-2">
+          <Link to="/desk" className="btn btn-ghost justify-start">
+            All desks
+          </Link>
+          <Link to="/sources" className="btn btn-ghost justify-start">
+            Data sources
+          </Link>
+          <Link to="/liquidity" className="btn btn-ghost justify-start">
+            Liquidity
+          </Link>
+          <Link to="/watch" className="btn btn-ghost justify-start">
+            Watchlist
+          </Link>
+          <Link to="/scan" search={{ q: "" }} className="btn btn-ghost justify-start">
+            Token scanner
+          </Link>
           <Link to="/wallet" search={{ address: "" }} className="btn btn-ghost justify-start">
             Wallet forensics
           </Link>

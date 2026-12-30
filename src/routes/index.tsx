@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { ConnectPanel } from "@/components/solscan/connect-panel";
 import { ago, money, short, signedPct } from "@/components/solscan/format";
@@ -20,6 +21,7 @@ function Home() {
   const scan = usePortfolio(address);
   const ticker = useTicker();
   const mode = manual ? "Read-only address" : walletName ? `Connected ${walletName}` : null;
+  const [copied, setCopied] = useState(false);
 
   return (
     <Shell>
@@ -34,6 +36,18 @@ function Home() {
             <span className="block text-xs uppercase tracking-wide text-cyan">{mode}</span>
             <span className="block truncate font-mono">{short(address, 6, 6)}</span>
           </p>
+          <button
+            type="button"
+            className="btn btn-ghost shrink-0"
+            onClick={() => {
+              void navigator.clipboard.writeText(address).then(
+                () => setCopied(true),
+                () => setCopied(false),
+              );
+            }}
+          >
+            {copied ? "Copied" : "Copy"}
+          </button>
           <button
             type="button"
             className="btn btn-ghost shrink-0"
