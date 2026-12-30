@@ -30,6 +30,7 @@ VERIFIED means a live response or simulation was observed, not merely that code 
 | Admin RBAC, fee writes, denylist edits | BLOCKED | Operator page is read-only | No accounts |
 | Helius DAS | BLOCKED | Not required | Compressed NFT inventory is not claimed |
 | Shared database | BLOCKED | History and the last pasted address stay in `localStorage` | See DATABASE_SCHEMA.md |
+| Production host | BLOCKED | `9ba125e` is on `main` at SolanaRemix/solscan. Immediately after that push, https://solscan.grok.me still served the older nav (Home, Scan, Portfolio, Radar, Settings) and the sentence “Prices are live.” GitHub reports zero deployments for the repo | The host has not picked up this commit |
 
 ## Source map
 

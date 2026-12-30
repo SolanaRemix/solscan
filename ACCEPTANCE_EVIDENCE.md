@@ -33,6 +33,7 @@ Observed against Solana mainnet from the running app. Figures move with the chai
 - The headline number is priced fungible tokens. NFT quotes are excluded. A unit test checks that a $500 NFT quote does not enter token wealth, and that a token without a second source stays in the estimate bucket.
 - Security is a findings desk. Overview no longer repeats the same gauge board as the only security view.
 - A later read of `9AhKqL…Zrsbkw` showed priced tokens $54,149, 24h −5.2% because fungible coverage was reliable, cross-checked $54,132, low-confidence $16.30, 119 unpriced, NFT quotes none, slot 487944634, RPC ok. Gauges were 95 / 95 / 99 / 71 / 60. Ticker was DELAYED: SOL about $59.15, WBTC about $48,772, WETH about $1,564. No console errors.
+- Commit `9ba125e` was pushed to `main` on SolanaRemix/solscan. The public site was fetched right after that push and still showed the previous interface. Deployment of this commit is not verified.
 
 
 - `npm test` still fails 8 existing Grok share-card tests. They read this app's `src/lib/og/site.json` title `SOLSCAN` and expect a fixture title such as `Hello World`. That is the platform injector, not the security engine. Rank and score tests pass.
