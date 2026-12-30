@@ -54,8 +54,7 @@ export function QuantumOverview({
   const issues = report.assets.filter((asset) => asset.alerts.critical + asset.alerts.high + asset.alerts.medium > 0).length;
   const clear = report.ok && health?.value != null && critical + review === 0;
   const riskTone = critical > 0 ? "text-ember" : review > 0 ? "text-amber" : clear ? "text-good" : "text-faint";
-  const verified = wealth.confirmedUsd > 0;
-  const headline = verified ? wealth.confirmedUsd : wealth.tokenUsd;
+  const headline = wealth.confirmedUsd > 0 ? wealth.confirmedUsd : null;
   const next = fetchedAt == null ? null : Math.max(0, Math.ceil((fetchedAt + 60_000 - now) / 1000));
   const age = report.timing.priceObservedAt ? now - new Date(report.timing.priceObservedAt).getTime() : null;
   const tape = report.timing.rpcStatus === "down" ? "OFFLINE" : age != null && age > 180_000 ? "STALE" : "DELAYED";
@@ -65,15 +64,17 @@ export function QuantumOverview({
     <div className="mt-5 grid gap-4">
       <section className="glass p-4">
         <div className="flex items-center justify-between gap-3">
-          <p className="kicker">{verified ? "Cross-checked" : "Estimate"}</p>
+          <p className="kicker">{headline == null ? "No cross-checked total" : "Market-supported"}</p>
           <p className={tape === "OFFLINE" ? "text-xs text-ember" : tape === "STALE" ? "text-xs text-amber" : "text-xs text-muted"}>{tape}</p>
         </div>
-        <p className={`mt-1 font-mono text-4xl font-semibold tracking-tight ${verified ? "text-cyan" : "text-amber"}`}>{headline == null ? "—" : money(headline)}</p>
+        <p className={`mt-1 font-mono text-4xl font-semibold tracking-tight ${headline == null ? "text-amber" : "text-cyan"}`}>{headline == null ? "—" : money(headline)}</p>
         <p className={`mt-1 font-mono text-sm ${!wealth.changeReliable ? "text-faint" : (wealth.change24hPct ?? 0) < 0 ? "text-ember" : "text-good"}`}>
           {wealth.changeReliable ? `24h ${signedPct(wealth.change24hPct)}` : "24h —"}
         </p>
         <div className="mt-3 flex flex-wrap gap-2 text-xs">
-          <Chip label="Estimate" value={money(wealth.estimatedUsd)} />
+          <Chip label="Single source" value={money(wealth.estimatedUsd)} />
+          <Chip label="Illiquid" value={money(wealth.illiquidUsd)} />
+          <Chip label="Disputed" value={money(wealth.disputedUsd)} />
           <Chip label="Unpriced" value={String(wealth.unpriced)} />
           <Chip label="Next" value={next == null ? "—" : `${next}s`} />
         </div>
@@ -96,6 +97,11 @@ export function QuantumOverview({
         </Link>
       </section>
 
+      {report.coverage.remaining > 0 ? (
+        <p className="text-xs text-amber">
+          {report.coverage.remaining} holdings were discovered and not fully analyzed. Their value is not in the total. See Portfolio for the reason.
+        </p>
+      ) : null}
       {nfts.count ? (
         <Link to="/nft" search={{ q: "" }} className="card flex items-center justify-between px-4 py-3">
           <span className="text-sm">NFTs</span>

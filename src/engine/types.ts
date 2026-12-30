@@ -97,7 +97,7 @@ export type MarketTape = {
   windows: PressureWindow[];
 };
 
-export type PriceLevel = "VERIFIED" | "CROSS-CHECKED" | "LOW CONFIDENCE" | "UNPRICED";
+export type PriceLevel = "VERIFIED" | "CROSS-CHECKED" | "SINGLE SOURCE" | "LOW LIQUIDITY" | "PRICE DISPUTED" | "LOW CONFIDENCE" | "STALE" | "UNPRICED";
 
 export type PriceCheck = {
   level: PriceLevel;

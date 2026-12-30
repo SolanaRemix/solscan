@@ -6,16 +6,23 @@ export type RankRow = {
   recognized: boolean;
 };
 
+const SAFE = BigInt(Number.MAX_SAFE_INTEGER);
+
+/** USD from a raw token amount. Price is the only float; the balance stays an integer. */
+export function usdFromRaw(raw: bigint, decimals: number, priceUsd: number): number | null {
+  if (raw < 0n || decimals < 0 || decimals > 18 || !Number.isFinite(priceUsd) || priceUsd < 0) return null;
+  if (priceUsd === 0 || raw === 0n) return 0;
+  const priceMicro = BigInt(Math.round(priceUsd * 1_000_000));
+  const denom = 10n ** BigInt(decimals);
+  const micro = (raw * priceMicro + denom / 2n) / denom;
+  if (micro > SAFE) return null;
+  const dollars = Number(micro) / 1_000_000;
+  return Number.isFinite(dollars) ? dollars : null;
+}
+
 export function estimatedUsd(row: Pick<RankRow, "raw" | "decimals" | "priceUsd">): number | null {
-  if (row.decimals == null || row.priceUsd == null || !Number.isFinite(row.priceUsd)) return null;
-  if (row.decimals < 0 || row.decimals > 18) return null;
-  const base = 10n ** BigInt(row.decimals);
-  const whole = row.raw / base;
-  const frac = row.raw % base;
-  const ui = Number(whole) + Number(frac) / Number(base);
-  if (!Number.isFinite(ui)) return null;
-  const value = ui * row.priceUsd;
-  return Number.isFinite(value) ? value : null;
+  if (row.decimals == null || row.priceUsd == null) return null;
+  return usdFromRaw(row.raw, row.decimals, row.priceUsd);
 }
 
 /** Rank by priced USD value. Raw token amounts are not comparable across decimals. */

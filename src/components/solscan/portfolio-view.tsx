@@ -66,13 +66,14 @@ export function PortfolioSummary({
       <section className="glass p-4">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
-            <p className="kicker">Priced tokens</p>
-            <p className="mt-2 font-mono text-3xl font-semibold text-cyan">{wealth.tokenUsd == null ? "—" : money(wealth.tokenUsd)}</p>
+            <p className="kicker">Market-supported</p>
+            <p className="mt-2 font-mono text-3xl font-semibold text-cyan">{wealth.confirmedUsd > 0 ? money(wealth.confirmedUsd) : "—"}</p>
             <p className="mt-1 text-sm text-muted">
               {wealth.changeReliable ? `24h ${signedPct(wealth.change24hPct)}` : "24h change withheld until priced token coverage is reliable"}
             </p>
             <p className="mt-1 text-xs text-faint">
-              Cross-checked {money(wealth.confirmedUsd)}. Low confidence {money(wealth.estimatedUsd)}.
+              Single source {money(wealth.estimatedUsd)}. Illiquid {money(wealth.illiquidUsd)}. Disputed {money(wealth.disputedUsd)}.
+              {wealth.suspiciousUsd > 0 ? ` Denylisted ${money(wealth.suspiciousUsd)} excluded.` : ""}
               {wealth.nftCount ? ` NFT quotes ${money(wealth.nftQuotedUsd)} are excluded.` : " NFT quotes are not in this figure."}
             </p>
             <p className="mt-2 text-sm text-muted">{score.classification}</p>

@@ -4,6 +4,9 @@ export type WealthSplit = {
   tokenUsd: number | null;
   confirmedUsd: number;
   estimatedUsd: number;
+  illiquidUsd: number;
+  disputedUsd: number;
+  suspiciousUsd: number;
   verifiedCount: number;
   crossCount: number;
   lowCount: number;
@@ -23,6 +26,9 @@ function roundUsd(value: number) {
 export function splitWealth(assets: AssetRecord[]): WealthSplit {
   let confirmed = 0;
   let estimated = 0;
+  let illiquid = 0;
+  let disputed = 0;
+  let suspicious = 0;
   let verifiedCount = 0;
   let crossCount = 0;
   let lowCount = 0;
@@ -44,19 +50,32 @@ export function splitWealth(assets: AssetRecord[]): WealthSplit {
       nftCount += 1;
       continue;
     }
-    anyToken = true;
+    if (asset.alerts.critical > 0) {
+      suspicious += usd;
+      continue;
+    }
     const level = asset.priceCheck?.level;
     if (level === "VERIFIED") {
       confirmed += usd;
       verifiedCount += 1;
+      anyToken = true;
     } else if (level === "CROSS-CHECKED") {
       confirmed += usd;
       crossCount += 1;
+      anyToken = true;
+    } else if (level === "LOW LIQUIDITY") {
+      illiquid += usd;
+    } else if (level === "PRICE DISPUTED") {
+      disputed += usd;
+    } else if (level === "STALE" || level === "UNPRICED") {
+      unpriced += 1;
+      continue;
     } else {
       estimated += usd;
       lowCount += 1;
+      anyToken = true;
     }
-    if (asset.price.change24h != null && asset.price.freshness === "live") {
+    if ((level === "VERIFIED" || level === "CROSS-CHECKED" || level == null || level === "SINGLE SOURCE" || level === "LOW CONFIDENCE") && asset.price.change24h != null && asset.price.freshness === "live") {
       const change = asset.price.change24h;
       const denom = 1 + change / 100;
       if (Number.isFinite(denom) && denom !== 0) {
@@ -76,6 +95,9 @@ export function splitWealth(assets: AssetRecord[]): WealthSplit {
     tokenUsd: anyToken ? roundUsd(tokenBook) : null,
     confirmedUsd: roundUsd(confirmed),
     estimatedUsd: roundUsd(estimated),
+    illiquidUsd: roundUsd(illiquid),
+    disputedUsd: roundUsd(disputed),
+    suspiciousUsd: roundUsd(suspicious),
     verifiedCount,
     crossCount,
     lowCount,

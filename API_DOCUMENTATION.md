@@ -8,4 +8,4 @@ Server functions in `src/lib/solana/api.ts`:
 - `fetchMintCore`, `fetchMintIntel`, `fetchMintMarket`, `fetchMintActivity` — the original token scanner.
 - `prepareCleanup` / `submitCleanup` — explicit close-account flow.
 
-External calls: Solana JSON-RPC, Jupiter Token API V2, Jupiter Price API V3, DexScreener for a bounded set of mints. Birdeye, Helius, GeckoTerminal, Tensor, and Magic Eden are not called.
+External calls: Solana JSON-RPC, Jupiter Token API V2, Jupiter Price API V3, DexScreener for up to 24 of the largest positions, and GeckoTerminal only when DexScreener has no price. Birdeye, Helius, Tensor, and Magic Eden are not called.

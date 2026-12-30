@@ -1,8 +1,14 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { estimatedUsd, rankHoldings } from "./rank.ts";
+import { estimatedUsd, rankHoldings, usdFromRaw } from "./rank.ts";
 
 describe("rankHoldings", () => {
+  it("keeps the raw balance in integer math", () => {
+    assert.equal(usdFromRaw(1_500_000n, 6, 2), 3);
+    assert.equal(usdFromRaw(10n ** 18n, 18, 1), 1);
+    assert.equal(usdFromRaw(1n, 0, 0), 0);
+  });
+
   it("prefers priced value over a larger raw balance with more decimals", () => {
     const ranked = rankHoldings(
       [

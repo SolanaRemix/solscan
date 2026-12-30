@@ -75,4 +75,33 @@ describe("splitWealth", () => {
     assert.equal(split.lowCount, 1);
     assert.equal(split.changeReliable, true);
   });
+
+  it("keeps thin, disputed, and denylisted quotes out of the market-supported total", () => {
+    const split = splitWealth([
+      asset({
+        mint: "thin",
+        kind: "token",
+        valueUsd: 400,
+        priceCheck: { level: "LOW LIQUIDITY", reason: "thin", sources: ["Jupiter"], observedAt: "2026-12-30T00:00:00.000Z" },
+      }),
+      asset({
+        mint: "fight",
+        kind: "token",
+        valueUsd: 900,
+        priceCheck: { level: "PRICE DISPUTED", reason: "gap", sources: ["Jupiter", "DexScreener"], observedAt: "2026-12-30T00:00:00.000Z" },
+      }),
+      asset({
+        mint: "bad",
+        kind: "token",
+        valueUsd: 50,
+        alerts: { critical: 1, high: 0, medium: 0, low: 0, info: 0 },
+        priceCheck: { level: "VERIFIED", reason: "agreed", sources: ["Jupiter", "DexScreener"], observedAt: "2026-12-30T00:00:00.000Z" },
+      }),
+    ]);
+    assert.equal(split.confirmedUsd, 0);
+    assert.equal(split.tokenUsd, null);
+    assert.equal(split.illiquidUsd, 400);
+    assert.equal(split.disputedUsd, 900);
+    assert.equal(split.suspiciousUsd, 50);
+  });
 });

@@ -91,6 +91,7 @@ export function HoldingRow({ asset, windowId, now }: { asset: AssetRecord; windo
             </div>
             <div className="text-right">
               <p className="font-mono text-sm text-cyan">{asset.valueUsd == null ? "—" : money(asset.valueUsd)}</p>
+              <p className="text-xs text-faint">{asset.priceCheck?.level ?? (asset.valueUsd == null ? "UNPRICED" : "SINGLE SOURCE")}</p>
               <p className={change == null ? "text-xs text-faint" : change < 0 ? "text-xs text-ember" : "text-xs text-good"}>{change == null ? "24h —" : signedPct(change)}</p>
             </div>
           </div>

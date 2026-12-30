@@ -4,8 +4,9 @@ import { getTokenMetas, metaObservedAt, type JupiterToken } from "../metadata/ju
 import { classifyPrice } from "../pricing/confidence.ts";
 import { marketTape } from "../pricing/pressure.ts";
 import { dexPrice } from "../pricing/dex.ts";
+import { geckoPrice } from "../pricing/gecko.ts";
 import { getPrices } from "../pricing/jupiter.ts";
-import { rankHoldings } from "./rank.ts";
+import { rankHoldings, usdFromRaw } from "./rank.ts";
 import { scoreFromRules } from "../scoring/asset.ts";
 import { scorePortfolio } from "../scoring/portfolio.ts";
 import { formatUnits, readDecimals, readMints } from "../token/mints.ts";
@@ -15,6 +16,7 @@ import { readWalletIntel } from "../wallet/intelligence.ts";
 
 const MAX_MINTS = 160;
 const PRICE_SAMPLE = 400;
+const CROSS_CHECK = 24;
 const inflight = new Map<string, Promise<PortfolioReport>>();
 
 export function scanPortfolio(address: string): Promise<PortfolioReport> {
@@ -203,7 +205,7 @@ function buildAsset(
 ): AssetRecord {
   const recognized = Boolean(RECOGNIZED_MINTS[row.mint]);
   const known = RECOGNIZED_MINTS[row.mint];
-  const decimals = chain?.decimals ?? (typeof token?.decimals === "number" ? token.decimals : null);
+  const decimals = chain?.ok ? chain.decimals : null;
   const nft = decimals === 0 && chain?.supplyRaw === "1";
   const icon = safeIcon(token?.icon);
   const name = token?.name || known?.name || (nft ? "Unlisted NFT" : "Unknown token");
@@ -218,7 +220,8 @@ function buildAsset(
   };
   const balanceKnown = row.accounts > 0;
   const balanceUi = !balanceKnown || decimals == null ? null : formatUnits(row.raw, decimals);
-  const valueUsd = quote.usd != null && balanceUi != null ? roundUsd(Number(balanceUi) * quote.usd) : null;
+  const rawUsd = quote.usd != null && decimals != null && balanceKnown ? usdFromRaw(row.raw, decimals, quote.usd) : null;
+  const valueUsd = rawUsd == null ? null : roundUsd(rawUsd);
   const meta: TokenMeta = {
     status: token ? "ok" : metadataStatus,
     source: token ? "Jupiter Token API V2" : recognized ? "SOLSCAN recognized mints" : "Jupiter Token API V2",
@@ -285,7 +288,8 @@ function buildAsset(
 function nativeAsset(lamports: number, price: PriceQuote | null, token: JupiterToken | null, observedAt: string): AssetRecord {
   const balanceUi = formatUnits(BigInt(lamports), 9);
   const quote = price ?? { usd: null, change24h: null, source: "Jupiter Price API V3", observedAt, blockId: null, freshness: "unpriced" as const };
-  const valueUsd = quote.usd != null ? roundUsd(Number(balanceUi) * quote.usd) : null;
+  const rawUsd = quote.usd != null ? usdFromRaw(BigInt(Math.max(0, Math.trunc(lamports))), 9, quote.usd) : null;
+  const valueUsd = rawUsd == null ? null : roundUsd(rawUsd);
   const icon = safeIcon(token?.icon);
   const scored = scoreFromRules({
     mint: "SOL",
@@ -487,27 +491,57 @@ function latest(values: (string | null)[]) {
 }
 
 async function crossCheck(assets: AssetRecord[], sources: { name: string; status: "ok" | "unavailable"; detail?: string }[]) {
-  const targets = assets.filter((asset) => asset.kind !== "native" && asset.price.usd != null && asset.mint !== "SOL").slice(0, 6);
+  const targets = assets.filter((asset) => asset.kind !== "nft" && asset.price.usd != null).slice(0, CROSS_CHECK);
   if (!targets.length) return;
-  const rows = await Promise.all(targets.map(async (asset) => ({ asset, dex: await dexPrice(asset.mint) })));
-  const failed = rows.filter((row) => row.dex.error).length;
+  const rows = await mapLimit(targets, 4, async (asset) => {
+    const mint = asset.mint === "SOL" ? WSOL : asset.mint;
+    const dex = await dexPrice(mint);
+    if (dex.usd != null) return { asset, usd: dex.usd, name: "DexScreener" as const, error: dex.error, observedAt: dex.observedAt };
+    const gecko = await geckoPrice(mint);
+    return { asset, usd: gecko.usd, name: "GeckoTerminal" as const, error: gecko.error ?? dex.error, observedAt: gecko.observedAt };
+  });
+  const dexFails = rows.filter((row) => row.name === "DexScreener" && row.usd == null).length;
+  const geckoHits = rows.filter((row) => row.name === "GeckoTerminal" && row.usd != null).length;
   sources.push({
     name: "DexScreener",
-    status: failed === rows.length ? "unavailable" : "ok",
-    detail: `${rows.length - failed} of ${rows.length} top mints`,
+    status: rows.length > 0 && dexFails === rows.length && geckoHits === 0 ? "unavailable" : "ok",
+    detail: `${rows.filter((row) => row.usd != null).length} of ${rows.length} largest positions. ${assets.filter((asset) => asset.kind !== "nft" && asset.price.usd != null).length - targets.length} priced assets were not cross-checked.`,
   });
+  if (rows.some((row) => row.name === "GeckoTerminal")) {
+    sources.push({
+      name: "GeckoTerminal",
+      status: geckoHits > 0 ? "ok" : "unavailable",
+      detail: "Used only when DexScreener had no price.",
+    });
+  }
   for (const row of rows) {
     const check = classifyPrice({
       jupiterUsd: row.asset.price.usd,
       jupiterFresh: row.asset.price.freshness === "live",
-      otherUsd: row.dex.usd,
+      otherUsd: row.usd,
+      otherName: row.name,
       liquidityUsd: row.asset.metadata.liquidityUsd,
     });
     row.asset.priceCheck = {
       level: check.level,
       reason: check.reason,
-      sources: row.dex.usd == null ? ["Jupiter Price API V3"] : ["Jupiter Price API V3", "DexScreener"],
-      observedAt: row.dex.observedAt,
+      sources: row.usd == null ? ["Jupiter Price API V3"] : ["Jupiter Price API V3", row.name],
+      observedAt: row.observedAt,
     };
   }
+}
+
+async function mapLimit<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {
+  const out: R[] = new Array(items.length);
+  let cursor = 0;
+  async function worker() {
+    while (cursor < items.length) {
+      const index = cursor;
+      cursor += 1;
+      const item = items[index];
+      if (item !== undefined) out[index] = await fn(item);
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, () => worker()));
+  return out;
 }

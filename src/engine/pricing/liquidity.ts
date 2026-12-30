@@ -54,6 +54,6 @@ export function readExit(input: { kind: "native" | "token" | "nft"; valueUsd: nu
     label: "REPORTED DEPTH",
     liquidityUsd: liquidity,
     positionUsd: position,
-    detail: "Jupiter reported aggregated liquidity. This scan did not prove that liquidity is locked or burned.",
+    detail: "Jupiter reported aggregated liquidity. No route quote was taken, so exit value is unavailable.",
   };
 }

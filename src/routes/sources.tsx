@@ -25,7 +25,7 @@ function SourcesPage() {
     provider(report, "DexScreener", "Cross-check for up to six holdings, plus one mint when you open it alone."),
     { name: "Birdeye", state: "NOT CONFIGURED", note: "No API key on this host." },
     { name: "Helius DAS", state: "NOT CONFIGURED", note: "Compressed NFTs are not indexed." },
-    { name: "GeckoTerminal", state: "NOT CONFIGURED", note: "Not called. No extra price is invented from it." },
+    provider(report, "GeckoTerminal", "Public token price. Called only when DexScreener returns nothing for a checked mint."),
     { name: "Tensor / Magic Eden", state: "NOT CONFIGURED", note: "No sale feed. NFT floors are not invented." },
     {
       name: "Jupiter Mobile / Reown",
