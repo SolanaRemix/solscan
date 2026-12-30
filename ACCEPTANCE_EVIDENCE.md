@@ -41,6 +41,10 @@ Observed against Solana mainnet from the running app. Figures move with the chai
 - iPhone Safari, iPad Safari, and Android Chrome were not driven. Deep links and the Reown path are implemented, not verified on a device.
 - App Store and Play Store approval is not claimed.
 
+## Pressure scale
+
+A public-wallet scan rendered real 5-minute Jupiter organic pressure, not a flat 50. Observed labels included NO SIGNAL, 0.3% STRONG SELL, 50% NEUTRAL, 52.9% NEUTRAL, 53% NEUTRAL, and 70.1% BUY. Fifteen-minute and four-hour controls are absent because Jupiter Token API V2 does not return those windows. The marker is a market observation, not a forecast.
+
 ## Not claimed
 
 A signed mainnet cleanup, compressed-NFT inventory via Helius, complete historical tracing, or Jupiter Organic Score as a safety rating.

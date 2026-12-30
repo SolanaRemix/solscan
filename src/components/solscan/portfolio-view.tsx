@@ -1,8 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import type { AssetRecord, PortfolioPreview, PortfolioReport } from "@/engine/types";
+import type { AssetRecord, PortfolioPreview, PortfolioReport, PressureWindowId } from "@/engine/types";
 import { Gauge } from "./gauge";
 import { money, short, signedPct, unitPrice } from "./format";
+import { HoldingRow, PressureScale, WindowSwitch } from "./pressure-scale";
 import { TokenIcon } from "./token-icon";
 import { splitWealth } from "@/engine/scoring/wealth";
 
@@ -117,7 +118,7 @@ export function PortfolioSummary({
       {score.status === "incomplete" ? (
         <p className="rounded-2xl border border-amber/40 bg-ink px-3 py-3 text-sm text-amber">INCOMPLETE ANALYSIS. Missing evidence is unknown, not safe.</p>
       ) : null}
-      <AssetList assets={shown} />
+      {compact ? <AssetList assets={shown} windowId="5m" now={now ?? Date.now()} /> : null}
       {compact && report.assets.length > shown.length ? (
         <Link to="/portfolio" className="text-sm text-cyan">
           {report.assets.length - shown.length} more analyzed assets
@@ -156,9 +157,10 @@ export function PortfolioSummary({
   );
 }
 
-export function PortfolioBrowser({ report }: { report: PortfolioReport }) {
+export function PortfolioBrowser({ report, now }: { report: PortfolioReport; now: number }) {
   const [filter, setFilter] = useState<"all" | "review" | "alerts" | "nft" | "unpriced">("all");
   const [page, setPage] = useState(0);
+  const [windowId, setWindowId] = useState<PressureWindowId>("5m");
   const filtered = useMemo(() => {
     return report.assets.filter((asset) => {
       if (filter === "review") return asset.score.value == null || asset.score.value < 75 || asset.alerts.high + asset.alerts.critical + asset.alerts.medium > 0;
@@ -197,7 +199,12 @@ export function PortfolioBrowser({ report }: { report: PortfolioReport }) {
           </button>
         ))}
       </div>
-      <AssetList assets={slice} />
+      <div className="mt-3">
+        <WindowSwitch value={windowId} onChange={setWindowId} />
+      </div>
+      <div className="mt-3">
+        <AssetList assets={slice} windowId={windowId} now={now} />
+      </div>
       {filtered.length === 0 ? <p className="mt-3 text-sm text-muted">Nothing in this filter.</p> : null}
       {pages > 1 ? (
         <div className="mt-3 flex items-center justify-between">
@@ -216,53 +223,17 @@ export function PortfolioBrowser({ report }: { report: PortfolioReport }) {
   );
 }
 
-function AssetList({ assets }: { assets: AssetRecord[] }) {
+function AssetList({ assets, windowId, now }: { assets: AssetRecord[]; windowId: PressureWindowId; now: number }) {
   if (!assets.length) return <p className="text-sm text-muted">No assets in this view.</p>;
   return (
     <ul className="grid gap-3">
       {assets.map((asset) => (
         <li key={asset.mint}>
-          <Link to="/asset" search={{ mint: asset.mint }} className="glass flex gap-3 p-3">
-            <TokenIcon src={asset.icon} symbol={asset.symbol} />
-            <span className="min-w-0 flex-1">
-              <span className="flex items-center justify-between gap-2">
-                <span className="truncate font-semibold">{asset.name}</span>
-                <span className="shrink-0 font-mono text-sm">{asset.valueUsd == null ? "UNPRICED" : money(asset.valueUsd)}</span>
-              </span>
-              <span className="mt-0.5 flex items-center justify-between gap-2 text-xs text-muted">
-                <span className="truncate">
-                  {asset.symbol} · {asset.balanceUi ?? "—"}
-                </span>
-                <span>{asset.valueUsd == null ? "UNPRICED" : unitPrice(asset.price.usd)}</span>
-              </span>
-              <span className="mt-1 flex items-center justify-between gap-2 text-xs text-faint">
-                <span>{asset.price.freshness === "live" && asset.price.change24h != null ? `24h ${signedPct(asset.price.change24h)}` : "24h withheld"}</span>
-                <AlertDot asset={asset} />
-              </span>
-              <span className="mt-2 flex items-center justify-between gap-2">
-                <ScorePill asset={asset} />
-                <span className="text-xs text-muted">{asset.score.classification}</span>
-              </span>
-            </span>
-          </Link>
+          <HoldingRow asset={asset} windowId={windowId} now={now} />
         </li>
       ))}
     </ul>
   );
-}
-
-function ScorePill({ asset }: { asset: AssetRecord }) {
-  const value = asset.score.value;
-  const tone = value == null ? "text-faint" : value >= 75 ? "text-good" : value >= 50 ? "text-amber" : "text-ember";
-  return <span className={`font-mono text-xs ${tone}`}>{value == null ? "INCOMPLETE" : value}</span>;
-}
-
-function AlertDot({ asset }: { asset: AssetRecord }) {
-  if (asset.alerts.critical > 0) return <span className="text-xs font-semibold text-ember">Critical</span>;
-  if (asset.alerts.high > 0) return <span className="text-xs font-semibold text-ember">High</span>;
-  if (asset.alerts.medium > 0) return <span className="text-xs text-amber">Review</span>;
-  if (asset.price.freshness === "unpriced") return <span className="text-xs text-faint">Unpriced</span>;
-  return <span className="text-xs text-good">Clear</span>;
 }
 
 function Metric({ label, value, tone = "text-fg" }: { label: string; value: string; tone?: string }) {
@@ -328,6 +299,7 @@ function Row({ label, value }: { label: string; value: string }) {
 
 export function AssetInvestigation({ asset }: { asset: AssetRecord }) {
   const [copied, setCopied] = useState(false);
+  const [windowId, setWindowId] = useState<PressureWindowId>("5m");
   const actionable = asset.findings.filter((row) => row.severity !== "INFORMATIONAL");
   const notes = asset.findings.filter((row) => row.severity === "INFORMATIONAL");
   async function copyMint() {
@@ -358,6 +330,10 @@ export function AssetInvestigation({ asset }: { asset: AssetRecord }) {
           Price source {asset.price.source}
           {asset.price.blockId != null ? ` · block ${asset.price.blockId}` : ""} · {asset.price.freshness} · {asset.price.observedAt}
         </p>
+        <div className="mt-4">
+          <WindowSwitch value={windowId} onChange={setWindowId} />
+          <PressureScale market={asset.market} windowId={windowId} now={Date.now()} />
+        </div>
         <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center">
           <Gauge value={asset.score.value} label="Score" />
           <div className="text-sm text-muted">

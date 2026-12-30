@@ -37,6 +37,9 @@ function SettingsPage() {
           <Link to="/nft" search={{ q: "" }} className="btn btn-ghost justify-start">
             NFT desk
           </Link>
+          <Link to="/radar" className="btn btn-ghost justify-start">
+            Intelligence
+          </Link>
           <Link to="/admin" className="btn btn-ghost justify-start">
             Operator status
           </Link>

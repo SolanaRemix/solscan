@@ -2,6 +2,14 @@ import { cached, isoNow } from "../../lib/solana/rpc.server.ts";
 
 const SEARCH = "https://lite-api.jup.ag/tokens/v2/search";
 
+export type JupiterStats = {
+  priceChange?: number;
+  buyVolume?: number;
+  sellVolume?: number;
+  buyOrganicVolume?: number;
+  sellOrganicVolume?: number;
+};
+
 export type JupiterToken = {
   id: string;
   name?: string;
@@ -19,13 +27,13 @@ export type JupiterToken = {
     mintAuthorityDisabled?: boolean;
     freezeAuthorityDisabled?: boolean;
   };
-  stats24h?: {
-    priceChange?: number;
-    buyVolume?: number;
-    sellVolume?: number;
-    buyOrganicVolume?: number;
-    sellOrganicVolume?: number;
-  };
+  stats5m?: JupiterStats | null;
+  stats1h?: JupiterStats | null;
+  stats6h?: JupiterStats | null;
+  stats24h?: JupiterStats | null;
+  mcap?: number;
+  fdv?: number;
+  updatedAt?: string;
 };
 
 const memory = new Map<string, { at: number; token: JupiterToken | null }>();

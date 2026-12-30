@@ -77,6 +77,26 @@ export type TokenMeta = {
   organicScore: null;
 };
 
+export type PressureWindowId = "5m" | "1h" | "6h" | "24h";
+
+export type PressureWindow = {
+  id: PressureWindowId;
+  label: string;
+  present: boolean;
+  buy: number | null;
+  sell: number | null;
+  organicBuy: number | null;
+  organicSell: number | null;
+};
+
+export type MarketTape = {
+  mcap: number | null;
+  fdv: number | null;
+  updatedAt: string | null;
+  observedAt: string;
+  windows: PressureWindow[];
+};
+
 export type PriceLevel = "VERIFIED" | "CROSS-CHECKED" | "LOW CONFIDENCE" | "UNPRICED";
 
 export type PriceCheck = {
@@ -104,6 +124,7 @@ export type AssetRecord = {
   price: PriceQuote;
   valueUsd: number | null;
   priceCheck?: PriceCheck;
+  market?: MarketTape | null;
   score: AssetScore;
   findings: Finding[];
   alerts: { critical: number; high: number; medium: number; low: number; info: number };

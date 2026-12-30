@@ -1,7 +1,7 @@
 import type { AssetRecord, PortfolioReport } from "../types.ts";
 
 export type QuantumGauge = {
-  id: "health" | "token" | "liquidity" | "exposure" | "hygiene";
+  id: "health" | "token" | "liquidity" | "exposure" | "hygiene" | "nft";
   label: string;
   value: number | null;
   category: string;
@@ -114,7 +114,58 @@ export function quantumGauges(report: PortfolioReport): QuantumGauge[] {
           : "The scan did not finish, so account hygiene is unknown.",
       ],
     },
+    nftGauge(assets),
   ];
+}
+
+export function nftBook(assets: AssetRecord[]) {
+  let spam = 0;
+  let quote = 0;
+  let none = 0;
+  for (const asset of assets) {
+    if (asset.kind !== "nft") continue;
+    const label = nftStance(asset).label;
+    if (label === "SPAM / PROMOTIONAL") spam += 1;
+    else if (label === "UNVERIFIED") quote += 1;
+    else none += 1;
+  }
+  return { count: spam + quote + none, spam, quote, none };
+}
+
+function nftGauge(assets: AssetRecord[]): QuantumGauge {
+  const book = nftBook(assets);
+  if (book.count === 0) {
+    return {
+      id: "nft",
+      label: "NFT value",
+      value: null,
+      category: "None held",
+      confidence: 0,
+      factors: ["No supply-1 collectible was in this scan. No appraisal was invented."],
+    };
+  }
+  if (book.spam > 0) {
+    return {
+      id: "nft",
+      label: "NFT value",
+      value: 12,
+      category: "Spam present",
+      confidence: 0.55,
+      factors: [`${book.spam} of ${book.count} collectibles already carry a critical finding. That is not a sale price.`],
+    };
+  }
+  return {
+    id: "nft",
+    label: "NFT value",
+    value: null,
+    category: book.quote ? "Unverified" : "No meaningful market",
+    confidence: 0.15,
+    factors: [
+      book.quote
+        ? `${book.quote} collectibles have a quote. No completed sale was checked, so this stays unknown.`
+        : "No defensible price was returned. Asking prices were not treated as wealth.",
+    ],
+  };
 }
 
 export function nftStance(asset: AssetRecord): { label: string; reason: string } {

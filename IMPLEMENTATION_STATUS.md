@@ -15,9 +15,11 @@ VERIFIED means a live response or simulation was observed, not merely that code 
 | 60s refresh | IMPLEMENTED | Visibility-aware scheduler in `use-portfolio.ts`. Hidden tabs do not poll. Wallet changes cancel the in-flight client update | A full hidden-tab cycle was not waited out |
 | Independent scores | VERIFIED | Gauge 95, low detected risk, confidence 59%. High finding on MMYRO named an active mint authority. Jupiter organic score is still stored as null | Heuristic, not a guarantee |
 | Cleanup signing through the adapter | IMPLEMENTED | Wallet forensics calls `signTransaction` from the unified wallet context. Server still allowlists CloseAccount only | No wallet was connected, so nothing was signed or broadcast |
-| Purple / pink system | VERIFIED | `src/styles.css` tokens. Preview screenshots show the dark glass shell, purple-pink connect button, and lavender kickers | — |
-| Navigation | VERIFIED | Overview, Portfolio, Security, NFTs, Accounts, Intelligence, Settings. The mint scanner remains at Scan | — |
-| Quantum overview | INTEGRATED | Headline is priced tokens only. Cross-checked dollars, low-confidence estimates, unpriced count, and NFT quotes are separate. Five gauges still come from the existing scan | Phone approval of a wallet was not completed |
+| Solana pink system | INTEGRATED | Graphite field, pink-to-violet actions, cyan numbers, emerald and red status colors | — |
+| Quantum overview | INTEGRATED | Cross-checked value, health gauge, risk count, and action count. Explanations stay behind Details | Phone approval of a wallet was not completed |
+| Buy/sell pressure | TESTED | `src/engine/pricing/pressure.test.ts`. Organic pair preferred. Zero volume is NO ACTIVITY. Missing volume is NO SIGNAL. 15m and 4h are not invented | Jupiter does not publish 15-minute or 4-hour stats |
+| Pressure scale | INTEGRATED | Portfolio, overview, and asset rows read the same Jupiter windows already stored on the scan | A live wallet render is recorded in acceptance evidence when observed |
+| Primary navigation | INTEGRATED | Overview, Portfolio, Security, NFTs, Accounts. Settings and Intelligence stay reachable, not on the bottom bar | — |
 | Wealth split | TESTED | `src/engine/scoring/wealth.test.ts` keeps an NFT quote out of token wealth and treats a missing second source as an estimate | — |
 | Security desk | INTEGRATED | `/security` lists gauges with factors and findings. It is no longer a second copy of Overview | — |
 | Price confidence | TESTED | Unit tests refuse to mark a single Jupiter quote VERIFIED. DexScreener is checked for up to six holdings | A live disagreement was not forced |

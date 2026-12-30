@@ -24,7 +24,7 @@ function PortfolioPage() {
       ) : (
         <>
           <PortfolioSummary report={scan.report} phase={scan.phase} error={scan.error} onRefresh={scan.refresh} now={scan.now} fetchedAt={scan.fetchedAt} preview={scan.preview} />
-          {scan.report?.ok ? <PortfolioBrowser report={scan.report} /> : null}
+          {scan.report?.ok ? <PortfolioBrowser report={scan.report} now={scan.now} /> : null}
         </>
       )}
     </Shell>

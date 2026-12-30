@@ -36,3 +36,24 @@ Displayed wealth is not the five gauges. `splitWealth` keeps three books apart:
 A 24-hour change is shown only when fresh fungible quotes cover at least 80% of priced token value. NFT quotes do not move that percentage.
 
 This is not an investment recommendation.
+
+## Buy and sell pressure
+
+`buyPressure = buyVolume / (buyVolume + sellVolume) * 100`
+
+Windows that Jupiter Token API V2 actually returns: 5 minutes, 1 hour, 6 hours, 24 hours. Fifteen minutes and four hours are not in that payload and are not shown.
+
+When both `buyOrganicVolume` and `sellOrganicVolume` are valid numbers, those are used together. Otherwise both total volumes are used. One organic side is never paired with the other side's total.
+
+| Result | Display |
+| --- | --- |
+| Both volumes missing, invalid, or negative | NO SIGNAL. The marker is not placed at 50. |
+| Both volumes are zero | NO ACTIVITY |
+| Provider `updatedAt` older than 15 minutes | STALE, last percent kept, marker does not animate |
+| 1–20 | Strong sell |
+| 21–40 | Sell |
+| 41–60 | Neutral |
+| 61–80 | Buy |
+| 81–100 | Strong buy |
+
+The percentage is an observation of the selected window. It is not a forecast.

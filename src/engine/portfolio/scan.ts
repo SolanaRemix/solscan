@@ -2,6 +2,7 @@ import { RECOGNIZED_MINTS } from "../../lib/solana/known.ts";
 import { cached } from "../../lib/solana/rpc.server.ts";
 import { getTokenMetas, metaObservedAt, type JupiterToken } from "../metadata/jupiter.ts";
 import { classifyPrice } from "../pricing/confidence.ts";
+import { marketTape } from "../pricing/pressure.ts";
 import { dexPrice } from "../pricing/dex.ts";
 import { getPrices } from "../pricing/jupiter.ts";
 import { rankHoldings } from "./rank.ts";
@@ -21,7 +22,7 @@ export function scanPortfolio(address: string): Promise<PortfolioReport> {
   if (!key) return Promise.resolve(invalid(address));
   const existing = inflight.get(key);
   if (existing) return existing;
-  const pending = cached(`portfolio:v2:${key}`, 35_000, () => run(key));
+  const pending = cached(`portfolio:v3:${key}`, 35_000, () => run(key));
   inflight.set(key, pending);
   void pending.finally(() => {
     if (inflight.get(key) === pending) inflight.delete(key);
@@ -99,7 +100,7 @@ async function run(address: string): Promise<PortfolioReport> {
   const assets: AssetRecord[] = [];
   const solPrice = prices.quotes.get(WSOL) ?? null;
   if ((discovered.lamports ?? 0) > 0) {
-    assets.push(nativeAsset(discovered.lamports ?? 0, solPrice, metas.tokens.get(WSOL)?.icon ?? null, observedAt));
+    assets.push(nativeAsset(discovered.lamports ?? 0, solPrice, metas.tokens.get(WSOL) ?? null, observedAt));
   }
   for (const row of selected) {
     const status = metas.error ? "unavailable" : metas.tokens.has(row.mint) ? "ok" : "missing";
@@ -258,17 +259,18 @@ function buildAsset(
     metadata: meta,
     price: quote,
     valueUsd: Number.isFinite(valueUsd ?? NaN) ? valueUsd : null,
+    market: marketTape(token, observedAt),
     score: scored.score,
     findings: scored.findings,
     alerts: countAlerts(scored.findings),
   };
 }
 
-function nativeAsset(lamports: number, price: PriceQuote | null, iconRaw: string | null | undefined, observedAt: string): AssetRecord {
+function nativeAsset(lamports: number, price: PriceQuote | null, token: JupiterToken | null, observedAt: string): AssetRecord {
   const balanceUi = formatUnits(BigInt(lamports), 9);
   const quote = price ?? { usd: null, change24h: null, source: "Jupiter Price API V3", observedAt, blockId: null, freshness: "unpriced" as const };
   const valueUsd = quote.usd != null ? roundUsd(Number(balanceUi) * quote.usd) : null;
-  const icon = safeIcon(iconRaw);
+  const icon = safeIcon(token?.icon);
   const scored = scoreFromRules({
     mint: "SOL",
     kind: "native",
@@ -287,10 +289,10 @@ function nativeAsset(lamports: number, price: PriceQuote | null, iconRaw: string
     metadataStatus: "ok",
     verifiedByProvider: true,
     priceChange24h: quote.change24h,
-    buyVolume24h: null,
-    sellVolume24h: null,
-    organicBuy24h: null,
-    organicSell24h: null,
+    buyVolume24h: token?.stats24h?.buyVolume ?? null,
+    sellVolume24h: token?.stats24h?.sellVolume ?? null,
+    organicBuy24h: token?.stats24h?.buyOrganicVolume ?? null,
+    organicSell24h: token?.stats24h?.sellOrganicVolume ?? null,
   });
   return {
     network: "solana-mainnet",
@@ -324,6 +326,7 @@ function nativeAsset(lamports: number, price: PriceQuote | null, iconRaw: string
     },
     price: quote,
     valueUsd,
+    market: marketTape(token, observedAt),
     score: scored.score,
     findings: scored.findings,
     alerts: countAlerts(scored.findings),

@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Hexagon, KeyRound, LayoutDashboard, Radar, Settings, Shield, Wallet } from "lucide-react";
+import { Hexagon, KeyRound, LayoutDashboard, Settings, Shield, Wallet } from "lucide-react";
 import { useEffect } from "react";
 import { cn } from "@/lib/cn";
 import { short } from "./format";
@@ -24,10 +24,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <Item to="/security" label="Security" icon={Shield} active={path === "/security"} />
           <NftItem active={path === "/nft"} />
           <AccountItem active={path === "/wallet"} />
-          <Item to="/radar" label="Intelligence" icon={Radar} active={path === "/radar"} />
-          <Item to="/settings" label="Settings" icon={Settings} active={path === "/settings"} />
         </nav>
-        <p className="mt-auto text-xs leading-relaxed text-faint">Read-only until you approve a signature. Unknown is not safe.</p>
+        <Link to="/settings" className={cn("mt-auto flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm", path === "/settings" ? "text-cyan" : "text-faint")}>
+          <Settings className="size-4" />
+          Settings
+        </Link>
       </aside>
 
       <div className="lg:pl-56">
@@ -36,6 +37,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <Brand compact />
           </div>
           <div className="ml-auto flex items-center gap-2">
+            <Link to="/settings" aria-label="Settings" className="btn btn-ghost size-11 px-0">
+              <Settings className="size-4" />
+            </Link>
             {ready && wallet ? (
               <button type="button" className="btn btn-ghost px-3" onClick={() => void disconnect()}>
                 <span className="font-mono text-xs">{short(wallet, 4, 4)}</span>
@@ -53,14 +57,12 @@ export function Shell({ children }: { children: React.ReactNode }) {
       </div>
 
       <nav className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-line bg-ink/95 backdrop-blur-md lg:hidden">
-        <div className="flex gap-1 overflow-x-auto px-2 py-1">
+        <div className="grid grid-cols-5">
           <Mobile to="/" label="Overview" icon={LayoutDashboard} active={path === "/"} />
           <Mobile to="/portfolio" label="Portfolio" icon={Wallet} active={path === "/portfolio"} />
           <Mobile to="/security" label="Security" icon={Shield} active={path === "/security"} />
           <MobileNft active={path === "/nft"} />
           <MobileAccount active={path === "/wallet"} />
-          <Mobile to="/radar" label="Intel" icon={Radar} active={path === "/radar"} />
-          <Mobile to="/settings" label="Settings" icon={Settings} active={path === "/settings"} />
         </div>
       </nav>
     </div>
@@ -76,7 +78,7 @@ function Brand({ compact = false }: { compact?: boolean }) {
   );
 }
 
-function Item({ to, label, icon: Icon, active }: { to: "/" | "/portfolio" | "/security" | "/radar" | "/settings"; label: string; icon: typeof Shield; active: boolean }) {
+function Item({ to, label, icon: Icon, active }: { to: "/" | "/portfolio" | "/security"; label: string; icon: typeof Shield; active: boolean }) {
   return (
     <Link to={to} className={cn("flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm", active ? "bg-panel text-cyan" : "text-muted")}>
       <Icon className="size-4" />
@@ -103,9 +105,9 @@ function AccountItem({ active }: { active: boolean }) {
   );
 }
 
-function Mobile({ to, label, icon: Icon, active }: { to: "/" | "/portfolio" | "/security" | "/radar" | "/settings"; label: string; icon: typeof Shield; active: boolean }) {
+function Mobile({ to, label, icon: Icon, active }: { to: "/" | "/portfolio" | "/security"; label: string; icon: typeof Shield; active: boolean }) {
   return (
-    <Link to={to} className={cn("flex min-h-14 min-w-16 shrink-0 flex-col items-center justify-center gap-1 px-2 text-xs", active ? "text-cyan" : "text-muted")}>
+    <Link to={to} className={cn("flex min-h-14 flex-col items-center justify-center gap-1 px-1 text-xs", active ? "text-cyan" : "text-muted")}>
       <Icon className="size-5" />
       {label}
     </Link>
@@ -114,7 +116,7 @@ function Mobile({ to, label, icon: Icon, active }: { to: "/" | "/portfolio" | "/
 
 function MobileNft({ active }: { active: boolean }) {
   return (
-    <Link to="/nft" search={{ q: "" }} className={cn("flex min-h-14 min-w-16 shrink-0 flex-col items-center justify-center gap-1 px-2 text-xs", active ? "text-cyan" : "text-muted")}>
+    <Link to="/nft" search={{ q: "" }} className={cn("flex min-h-14 flex-col items-center justify-center gap-1 px-1 text-xs", active ? "text-cyan" : "text-muted")}>
       <Hexagon className="size-5" />
       NFTs
     </Link>
@@ -123,7 +125,7 @@ function MobileNft({ active }: { active: boolean }) {
 
 function MobileAccount({ active }: { active: boolean }) {
   return (
-    <Link to="/wallet" search={{ address: "" }} className={cn("flex min-h-14 min-w-16 shrink-0 flex-col items-center justify-center gap-1 px-2 text-xs", active ? "text-cyan" : "text-muted")}>
+    <Link to="/wallet" search={{ address: "" }} className={cn("flex min-h-14 flex-col items-center justify-center gap-1 px-1 text-xs", active ? "text-cyan" : "text-muted")}>
       <KeyRound className="size-5" />
       Accounts
     </Link>

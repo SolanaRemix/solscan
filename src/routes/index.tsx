@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ConnectPanel } from "@/components/solscan/connect-panel";
 import { ago, money, short, signedPct } from "@/components/solscan/format";
+import type { AssetRecord } from "@/engine/types";
+import type { TickerRow } from "@/engine/pricing/ticker";
 import { QuantumOverview } from "@/components/solscan/quantum-overview";
 import { Shell } from "@/components/solscan/shell";
 import { useTicker } from "@/components/solscan/use-ticker";
@@ -22,30 +24,10 @@ function Home() {
   return (
     <Shell>
       <div className="flex items-end justify-between gap-3">
-        <div>
-          <p className="kicker">Solana intelligence</p>
-          <h1 className="text-2xl font-semibold leading-tight">Overview</h1>
-        </div>
-        <p className="max-w-40 text-right text-xs text-faint">Polled Jupiter prices. Never marked live.</p>
+        <h1 className="text-2xl font-semibold leading-tight">Overview</h1>
+        <p className="text-xs text-faint">{ticker.rows[0]?.status ?? "DELAYED"}</p>
       </div>
-      <section className="card mt-4 overflow-hidden p-3">
-        <div className="flex gap-3 overflow-x-auto">
-          {ticker.rows.map((row) => (
-            <div key={row.mint} className="min-w-36 rounded-lg border border-line bg-ink px-3 py-2">
-              <div className="flex items-center justify-between gap-2">
-                <p className="text-xs text-faint">{row.symbol}</p>
-                <p className={row.status === "OFFLINE" ? "text-xs text-ember" : row.status === "STALE" ? "text-xs text-amber" : "text-xs text-muted"}>{row.status}</p>
-              </div>
-              <p className="mt-1 font-mono text-lg text-cyan">{row.usd == null ? "—" : money(row.usd)}</p>
-              <p className="text-xs text-muted">
-                {signedPct(row.change24h)} · {row.observedAt ? ago(row.observedAt) : "no timestamp"}
-              </p>
-            </div>
-          ))}
-          {!ticker.rows.length ? <p className="text-sm text-muted">{ticker.error ?? "Waiting for Jupiter…"}</p> : null}
-        </div>
-        <p className="mt-2 text-xs text-faint">SOL, WBTC, and WETH on Solana. Status is delayed, stale, or offline. Cached quotes are not a live tape.</p>
-      </section>
+      <Tape rows={ticker.rows} assets={scan.report?.assets ?? []} now={scan.now} error={ticker.error} />
       {address && mode ? (
         <div className="mt-4 flex items-center justify-between gap-3">
           <p className="min-w-0 text-sm text-muted">
@@ -78,5 +60,49 @@ function Home() {
         <ConnectPanel />
       )}
     </Shell>
+  );
+}
+
+function Tape({ rows, assets, now, error }: { rows: TickerRow[]; assets: AssetRecord[]; now: number; error: string | null }) {
+  const seen = new Set(rows.map((row) => row.symbol));
+  const extras = assets
+    .filter((asset) => asset.kind !== "nft" && asset.symbol && !seen.has(asset.symbol) && (asset.valueUsd != null || asset.price.change24h != null))
+    .slice()
+    .sort((a, b) => Math.abs(b.price.change24h ?? 0) - Math.abs(a.price.change24h ?? 0))
+    .slice(0, 4);
+  return (
+    <section className="card mt-4 overflow-hidden p-3">
+      <div className="flex gap-3 overflow-x-auto">
+        {rows.map((row) => (
+          <Chip key={row.mint} symbol={row.symbol} usd={row.usd} change={row.change24h} status={row.status} when={row.observedAt ? ago(row.observedAt) : "—"} />
+        ))}
+        {extras.map((asset) => (
+          <Chip key={asset.mint} symbol={asset.symbol} usd={asset.price.usd} change={asset.price.change24h} status={holdingStatus(asset, now)} when={asset.price.observedAt ? ago(asset.price.observedAt) : "—"} />
+        ))}
+        {!rows.length && !extras.length ? <p className="text-sm text-muted">{error ?? "Waiting for Jupiter…"}</p> : null}
+      </div>
+    </section>
+  );
+}
+
+function holdingStatus(asset: AssetRecord, now: number) {
+  if (asset.price.usd == null) return "OFFLINE";
+  const age = now - new Date(asset.price.observedAt).getTime();
+  if (asset.price.freshness === "stale" || age > 180_000) return "STALE";
+  return "DELAYED";
+}
+
+function Chip({ symbol, usd, change, status, when }: { symbol: string; usd: number | null; change: number | null; status: string; when: string }) {
+  return (
+    <div className="min-w-32 rounded-lg border border-line bg-ink px-3 py-2">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-xs text-faint">{symbol}</p>
+        <p className={status === "OFFLINE" ? "text-xs text-ember" : status === "STALE" ? "text-xs text-amber" : "text-xs text-muted"}>{status}</p>
+      </div>
+      <p className="mt-1 font-mono text-lg text-cyan">{usd == null ? "—" : money(usd)}</p>
+      <p className="text-xs text-muted">
+        {signedPct(change)} · {when}
+      </p>
+    </div>
   );
 }
