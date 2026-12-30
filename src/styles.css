@@ -2,23 +2,23 @@
 @import "tailwindcss";
 
 @theme {
-  --color-void: #07060c;
-  --color-ink: #120818;
-  --color-panel: #1c1028;
-  --color-line: #3c2454;
-  --color-fg: #f7f2ff;
-  --color-muted: #cbbcdc;
-  --color-faint: #8e79a8;
-  --color-cyan: #d7b4ff;
-  --color-violet: #b026ff;
-  --color-pink: #ff4fd8;
-  --color-lavender: #eadbff;
-  --color-ember: #ff5a3c;
-  --color-amber: #f5b942;
-  --color-good: #3dff9a;
+  --color-void: #09090d;
+  --color-ink: #121218;
+  --color-panel: #181820;
+  --color-line: #2c2c38;
+  --color-fg: #f4f4f7;
+  --color-muted: #b4b4c2;
+  --color-faint: #7c7c8c;
+  --color-cyan: #3ee0e8;
+  --color-violet: #8b5cf6;
+  --color-pink: #e14bdb;
+  --color-lavender: #c4b5fd;
+  --color-ember: #ef4444;
+  --color-amber: #e6a23c;
+  --color-good: #3dcc8a;
   --font-sans: "Outfit", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
-  --radius-card: 1.25rem;
+  --radius-card: 0.7rem;
 }
 
 @layer base {
@@ -30,7 +30,9 @@
     margin: 0;
     min-height: 100dvh;
     font-family: var(--font-sans);
-    background: var(--color-void);
+    background:
+      radial-gradient(900px 420px at 50% -10%, color-mix(in oklab, var(--color-violet) 18%, transparent), transparent 70%),
+      var(--color-void);
     color: var(--color-fg);
     overflow-x: hidden;
   }
@@ -47,21 +49,22 @@
 @utility card {
   border-radius: var(--radius-card);
   border: 1px solid var(--color-line);
-  background: color-mix(in oklab, var(--color-panel) 88%, transparent);
+  background: color-mix(in oklab, var(--color-panel) 92%, transparent);
 }
 
 @utility glass {
   border-radius: var(--radius-card);
-  border: 1px solid color-mix(in oklab, var(--color-violet) 42%, var(--color-line));
-  background: color-mix(in oklab, var(--color-panel) 70%, transparent);
-  box-shadow: 0 16px 40px color-mix(in oklab, var(--color-violet) 16%, transparent);
-  backdrop-filter: blur(16px);
+  border: 1px solid color-mix(in oklab, var(--color-violet) 28%, var(--color-line));
+  background:
+    linear-gradient(180deg, color-mix(in oklab, var(--color-violet) 8%, transparent), transparent 42%),
+    color-mix(in oklab, var(--color-panel) 88%, transparent);
+  box-shadow: 0 18px 40px color-mix(in oklab, black 45%, transparent);
 }
 
 @utility field {
   width: 100%;
   min-height: 3rem;
-  border-radius: 999px;
+  border-radius: 0.65rem;
   border: 1px solid var(--color-line);
   background: var(--color-ink);
   padding-inline: 1rem;
@@ -77,16 +80,15 @@
   gap: 0.5rem;
   min-height: 2.75rem;
   padding-inline: 1rem;
-  border-radius: 999px;
+  border-radius: 0.65rem;
   border: 1px solid transparent;
   font-size: 0.875rem;
   font-weight: 600;
 }
 
 @utility btn-primary {
-  background: linear-gradient(135deg, var(--color-violet), var(--color-pink));
-  color: var(--color-void);
-  box-shadow: 0 0 22px color-mix(in oklab, var(--color-pink) 32%, transparent);
+  background: linear-gradient(135deg, var(--color-violet), color-mix(in oklab, var(--color-pink) 70%, var(--color-violet)));
+  color: #fff;
 }
 
 @utility btn-ghost {
@@ -132,37 +134,19 @@
   animation: sweep 1.8s ease-in-out infinite;
 }
 
+.gauge-arc {
+  transition: stroke-dasharray 480ms ease;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .spin,
   .sweep,
   .scan-dot,
   .page-enter,
-  .orb {
+  .gauge-arc {
     animation: none;
+    transition: none;
   }
-}
-
-.orb {
-  position: absolute;
-  border-radius: 999px;
-  filter: blur(48px);
-  opacity: 0.55;
-}
-
-.left-orb {
-  top: -2rem;
-  left: -3rem;
-  width: 18rem;
-  height: 18rem;
-  background: color-mix(in oklab, var(--color-violet) 55%, transparent);
-}
-
-.right-orb {
-  top: 8rem;
-  right: -2rem;
-  width: 16rem;
-  height: 16rem;
-  background: color-mix(in oklab, var(--color-pink) 42%, transparent);
 }
 
 .scan-dot::before {
@@ -172,8 +156,8 @@
   height: 0.45rem;
   margin-right: 0.4rem;
   border-radius: 999px;
-  background: var(--color-pink);
-  box-shadow: 0 0 10px var(--color-pink);
+  background: var(--color-cyan);
+  box-shadow: 0 0 10px var(--color-cyan);
   animation: blink 1.4s ease-in-out infinite;
 }
 

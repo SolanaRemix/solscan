@@ -16,8 +16,16 @@ VERIFIED means a live response or simulation was observed, not merely that code 
 | Independent scores | VERIFIED | Gauge 95, low detected risk, confidence 59%. High finding on MMYRO named an active mint authority. Jupiter organic score is still stored as null | Heuristic, not a guarantee |
 | Cleanup signing through the adapter | IMPLEMENTED | Wallet forensics calls `signTransaction` from the unified wallet context. Server still allowlists CloseAccount only | No wallet was connected, so nothing was signed or broadcast |
 | Purple / pink system | VERIFIED | `src/styles.css` tokens. Preview screenshots show the dark glass shell, purple-pink connect button, and lavender kickers | — |
-| Navigation | VERIFIED | Home, Scan, Portfolio, Radar, Settings. Forensics and NFT stay linked from Settings | — |
-| PWA shell | INTEGRATED | Existing Grok manifest, apple touch icon, and theme color remain. Settings states that a browser install is not store approval | Store listing is out of scope |
+| Navigation | VERIFIED | Overview, Portfolio, Security, NFTs, Accounts, Intelligence, Settings. The mint scanner remains at Scan | — |
+| Quantum overview | INTEGRATED | Headline is priced tokens only. Cross-checked dollars, low-confidence estimates, unpriced count, and NFT quotes are separate. Five gauges still come from the existing scan | Phone approval of a wallet was not completed |
+| Wealth split | TESTED | `src/engine/scoring/wealth.test.ts` keeps an NFT quote out of token wealth and treats a missing second source as an estimate | — |
+| Security desk | INTEGRATED | `/security` lists gauges with factors and findings. It is no longer a second copy of Overview | — |
+| Price confidence | TESTED | Unit tests refuse to mark a single Jupiter quote VERIFIED. DexScreener is checked for up to six holdings | A live disagreement was not forced |
+| Market ticker | IMPLEMENTED | Jupiter prices for SOL, WBTC, and WETH. Status is DELAYED, STALE, or OFFLINE | Not a websocket. Not labeled LIVE |
+| Wallet switch isolation | TESTED | `shouldApplyReport` drops a late result for a different address. The previous report is cleared when the address changes | Two extensions were not swapped in this browser |
+| NFT appraisal | IMPLEMENTED | Labels are NO MEANINGFUL MARKET, UNVERIFIED, or SPAM / PROMOTIONAL only with a critical finding | Helius DAS is not configured. No sale history is claimed |
+| Birdeye | BLOCKED | No API key | Do not invent a second price from it |
+| Compressed NFTs | BLOCKED | No Helius key | Ownership of cNFTs is not listed |
 | RPC fallback and dedupe | IMPLEMENTED | `SOLANA_RPC_URL` and `SOLANA_RPC_FALLBACK` are server-only. Public endpoints remain the fallback. In-flight RPC calls are deduped | A forced outage was not simulated in this pass |
 | Admin RBAC, fee writes, denylist edits | BLOCKED | Operator page is read-only | No accounts |
 | Helius DAS | BLOCKED | Not required | Compressed NFT inventory is not claimed |

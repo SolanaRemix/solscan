@@ -16,6 +16,7 @@ import { Route as NftRouteImport } from './routes/nft'
 import { Route as PortfolioRouteImport } from './routes/portfolio'
 import { Route as RadarRouteImport } from './routes/radar'
 import { Route as ScanRouteImport } from './routes/scan'
+import { Route as SecurityRouteImport } from './routes/security'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as WalletRouteImport } from './routes/wallet'
 
@@ -54,6 +55,11 @@ const ScanRoute = ScanRouteImport.update({
   path: '/scan',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SecurityRoute = SecurityRouteImport.update({
+  id: '/security',
+  path: '/security',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
@@ -73,6 +79,7 @@ export interface FileRoutesByFullPath {
   '/portfolio': typeof PortfolioRoute
   '/radar': typeof RadarRoute
   '/scan': typeof ScanRoute
+  '/security': typeof SecurityRoute
   '/settings': typeof SettingsRoute
   '/wallet': typeof WalletRoute
 }
@@ -84,6 +91,7 @@ export interface FileRoutesByTo {
   '/portfolio': typeof PortfolioRoute
   '/radar': typeof RadarRoute
   '/scan': typeof ScanRoute
+  '/security': typeof SecurityRoute
   '/settings': typeof SettingsRoute
   '/wallet': typeof WalletRoute
 }
@@ -96,6 +104,7 @@ export interface FileRoutesById {
   '/portfolio': typeof PortfolioRoute
   '/radar': typeof RadarRoute
   '/scan': typeof ScanRoute
+  '/security': typeof SecurityRoute
   '/settings': typeof SettingsRoute
   '/wallet': typeof WalletRoute
 }
@@ -109,6 +118,7 @@ export interface FileRouteTypes {
     | '/portfolio'
     | '/radar'
     | '/scan'
+    | '/security'
     | '/settings'
     | '/wallet'
   fileRoutesByTo: FileRoutesByTo
@@ -120,6 +130,7 @@ export interface FileRouteTypes {
     | '/portfolio'
     | '/radar'
     | '/scan'
+    | '/security'
     | '/settings'
     | '/wallet'
   id:
@@ -131,6 +142,7 @@ export interface FileRouteTypes {
     | '/portfolio'
     | '/radar'
     | '/scan'
+    | '/security'
     | '/settings'
     | '/wallet'
   fileRoutesById: FileRoutesById
@@ -143,6 +155,7 @@ export interface RootRouteChildren {
   PortfolioRoute: typeof PortfolioRoute
   RadarRoute: typeof RadarRoute
   ScanRoute: typeof ScanRoute
+  SecurityRoute: typeof SecurityRoute
   SettingsRoute: typeof SettingsRoute
   WalletRoute: typeof WalletRoute
 }
@@ -198,6 +211,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ScanRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/security': {
+      id: '/security'
+      path: '/security'
+      fullPath: '/security'
+      preLoaderRoute: typeof SecurityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/settings': {
       id: '/settings'
       path: '/settings'
@@ -223,6 +243,7 @@ const rootRouteChildren: RootRouteChildren = {
   PortfolioRoute: PortfolioRoute,
   RadarRoute: RadarRoute,
   ScanRoute: ScanRoute,
+  SecurityRoute: SecurityRoute,
   SettingsRoute: SettingsRoute,
   WalletRoute: WalletRoute,
 }

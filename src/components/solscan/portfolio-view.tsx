@@ -4,6 +4,7 @@ import type { AssetRecord, PortfolioPreview, PortfolioReport } from "@/engine/ty
 import { Gauge } from "./gauge";
 import { money, short, signedPct, unitPrice } from "./format";
 import { TokenIcon } from "./token-icon";
+import { splitWealth } from "@/engine/scoring/wealth";
 
 export function PortfolioSummary({
   report,
@@ -54,6 +55,7 @@ export function PortfolioSummary({
   }
   if (!report) return null;
   const score = report.portfolioScore;
+  const wealth = splitWealth(report.assets);
   const shown = compact ? report.assets.slice(0, 6) : report.assets;
   const threats = report.assets.flatMap((asset) => asset.findings.filter((finding) => finding.severity === "CRITICAL" || finding.severity === "HIGH").map((finding) => ({ asset, finding }))).slice(0, 4);
   return (
@@ -61,10 +63,14 @@ export function PortfolioSummary({
       <section className="glass p-4">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
-            <p className="kicker">Portfolio value</p>
-            <p className="mt-2 font-mono text-3xl font-semibold">{report.totals.pricedUsd == null ? "—" : money(report.totals.pricedUsd)}</p>
+            <p className="kicker">Priced tokens</p>
+            <p className="mt-2 font-mono text-3xl font-semibold text-cyan">{wealth.tokenUsd == null ? "—" : money(wealth.tokenUsd)}</p>
             <p className="mt-1 text-sm text-muted">
-              {report.totals.changeReliable ? `24h ${signedPct(report.totals.change24hPct)}` : "24h change withheld until priced coverage is reliable"}
+              {wealth.changeReliable ? `24h ${signedPct(wealth.change24hPct)}` : "24h change withheld until priced token coverage is reliable"}
+            </p>
+            <p className="mt-1 text-xs text-faint">
+              Cross-checked {money(wealth.confirmedUsd)}. Low confidence {money(wealth.estimatedUsd)}.
+              {wealth.nftCount ? ` NFT quotes ${money(wealth.nftQuotedUsd)} are excluded.` : " NFT quotes are not in this figure."}
             </p>
             <p className="mt-2 text-sm text-muted">{score.classification}</p>
           </div>

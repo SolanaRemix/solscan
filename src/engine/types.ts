@@ -77,6 +77,15 @@ export type TokenMeta = {
   organicScore: null;
 };
 
+export type PriceLevel = "VERIFIED" | "CROSS-CHECKED" | "LOW CONFIDENCE" | "UNPRICED";
+
+export type PriceCheck = {
+  level: PriceLevel;
+  reason: string;
+  sources: string[];
+  observedAt: string;
+};
+
 export type AssetRecord = {
   network: "solana-mainnet";
   mint: string;
@@ -94,6 +103,7 @@ export type AssetRecord = {
   metadata: TokenMeta;
   price: PriceQuote;
   valueUsd: number | null;
+  priceCheck?: PriceCheck;
   score: AssetScore;
   findings: Finding[];
   alerts: { critical: number; high: number; medium: number; low: number; info: number };

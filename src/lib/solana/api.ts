@@ -66,6 +66,11 @@ export const previewPortfolio = createServerFn({ method: "POST" })
   .validator(Portfolio)
   .handler(async ({ data }) => (await portfolio()).previewPortfolio(data.address));
 
+export const fetchTicker = createServerFn({ method: "GET" }).handler(async () => {
+  const { readTicker } = await import("../../engine/pricing/ticker.ts");
+  return readTicker();
+});
+
 export const inspectMint = createServerFn({ method: "POST" })
   .validator(Inspect)
   .handler(async ({ data }) => (await portfolio()).inspectMint(data.mint));

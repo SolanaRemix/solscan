@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { AssetRecord, PortfolioPreview, PortfolioReport } from "@/engine/types";
+import { shouldApplyReport } from "@/engine/scoring/quantum";
 import { previewPortfolio, scanPortfolio } from "@/lib/solana/api";
 
 const CACHE = new Map<string, { at: number; report: PortfolioReport }>();
@@ -39,12 +40,14 @@ export function usePortfolio(address: string | null) {
 
     let cancel = false;
     let timer = 0;
+    setReport(null);
     setPreview(null);
+    setFetchedAt(null);
     setError(null);
     setPhase("loading");
 
     const apply = (next: PortfolioReport, at: number) => {
-      if (cancel) return;
+      if (!shouldApplyReport(address, next.address, cancel)) return;
       CACHE.set(address, { at, report: next });
       setReport(next);
       setFetchedAt(at);

@@ -1,6 +1,8 @@
 import { RECOGNIZED_MINTS } from "../../lib/solana/known.ts";
 import { cached } from "../../lib/solana/rpc.server.ts";
 import { getTokenMetas, metaObservedAt, type JupiterToken } from "../metadata/jupiter.ts";
+import { classifyPrice } from "../pricing/confidence.ts";
+import { dexPrice } from "../pricing/dex.ts";
 import { getPrices } from "../pricing/jupiter.ts";
 import { rankHoldings } from "./rank.ts";
 import { scoreFromRules } from "../scoring/asset.ts";
@@ -104,6 +106,7 @@ async function run(address: string): Promise<PortfolioReport> {
     assets.push(buildAsset(row, chains.get(row.mint) ?? null, metas.tokens.get(row.mint) ?? null, prices.quotes.get(row.mint) ?? null, status, observedAt));
   }
   assets.sort((a, b) => (b.valueUsd ?? -1) - (a.valueUsd ?? -1));
+  await crossCheck(assets, sources);
 
   const priced = assets.filter((asset) => asset.valueUsd != null && asset.price.change24h != null && asset.price.freshness === "live");
   const pricedUsd = assets.reduce((sum, asset) => sum + (asset.valueUsd ?? 0), 0);
@@ -462,4 +465,30 @@ function latest(values: (string | null)[]) {
     if (value && (!best || value > best)) best = value;
   }
   return best;
+}
+
+async function crossCheck(assets: AssetRecord[], sources: { name: string; status: "ok" | "unavailable"; detail?: string }[]) {
+  const targets = assets.filter((asset) => asset.kind !== "native" && asset.price.usd != null && asset.mint !== "SOL").slice(0, 6);
+  if (!targets.length) return;
+  const rows = await Promise.all(targets.map(async (asset) => ({ asset, dex: await dexPrice(asset.mint) })));
+  const failed = rows.filter((row) => row.dex.error).length;
+  sources.push({
+    name: "DexScreener",
+    status: failed === rows.length ? "unavailable" : "ok",
+    detail: `${rows.length - failed} of ${rows.length} top mints`,
+  });
+  for (const row of rows) {
+    const check = classifyPrice({
+      jupiterUsd: row.asset.price.usd,
+      jupiterFresh: row.asset.price.freshness === "live",
+      otherUsd: row.dex.usd,
+      liquidityUsd: row.asset.metadata.liquidityUsd,
+    });
+    row.asset.priceCheck = {
+      level: check.level,
+      reason: check.reason,
+      sources: row.dex.usd == null ? ["Jupiter Price API V3"] : ["Jupiter Price API V3", "DexScreener"],
+      observedAt: row.dex.observedAt,
+    };
+  }
 }

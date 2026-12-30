@@ -32,9 +32,10 @@ export function ConnectPanel() {
 
   return (
     <section className="glass mt-5 p-4">
-      <h2 className="text-lg font-semibold">Connect a wallet</h2>
-      <p className="mt-1 text-sm leading-relaxed text-muted">
-        Jupiter, Phantom, Solflare, Backpack, and other Wallet Standard wallets. Read-only until you approve a separate transaction. SOLSCAN never asks for a seed phrase.
+      <p className="kicker">Wallet</p>
+      <h2 className="mt-2 text-xl font-semibold">Connect, then the scan starts</h2>
+      <p className="mt-2 text-sm leading-relaxed text-muted">
+        Jupiter, Phantom, Solflare, Backpack, and other Wallet Standard wallets. The scan is read-only. SOLSCAN never asks for a seed phrase and never signs unless you review a separate cleanup.
       </p>
       <button type="button" className="btn btn-primary mt-4 w-full" disabled={!ready || busy} onClick={() => connect()}>
         {busy ? "Waiting for approval…" : ready ? "Connect wallet" : "Starting wallet kit…"}

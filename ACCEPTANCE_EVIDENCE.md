@@ -22,7 +22,18 @@ Observed against Solana mainnet from the running app. Figures move with the chai
 - Mad Lads previously scored high risk because mint and freeze authorities were still set. No floor was invented.
 - Cleanup simulation of two empty accounts logged CloseAccount. The wallet address itself was rejected as "Not a token account."
 
-## Checks that did not pass or were not possible
+## Quantum pass
+
+- Home navigation is Overview, Portfolio, Security, NFTs, Accounts, Intelligence, Settings.
+- Jupiter Price API V3 returned SOL at about $58.95 and WBTC at about $48,573. The ticker status was DELAYED, not LIVE.
+- Price rules were unit-tested: a single Jupiter quote stays LOW CONFIDENCE. Agreement within 2% and at least $250k liquidity is required before VERIFIED.
+- Changing wallets clears the previous report. A helper test rejects a late response whose address does not match.
+- NFT rows with no price are NO MEANINGFUL MARKET. A quote without a checked sale is UNVERIFIED. Helius DAS and Birdeye are not configured.
+- Five gauges are derived from the existing scan. Liquidity stays unknown when that category does not cover half of priced value. A denylist miss is not a high-confidence clean result.
+- The headline number is priced fungible tokens. NFT quotes are excluded. A unit test checks that a $500 NFT quote does not enter token wealth, and that a token without a second source stays in the estimate bucket.
+- Security is a findings desk. Overview no longer repeats the same gauge board as the only security view.
+- A later read of `9AhKqL…Zrsbkw` showed priced tokens $54,149, 24h −5.2% because fungible coverage was reliable, cross-checked $54,132, low-confidence $16.30, 119 unpriced, NFT quotes none, slot 487944634, RPC ok. Gauges were 95 / 95 / 99 / 71 / 60. Ticker was DELAYED: SOL about $59.15, WBTC about $48,772, WETH about $1,564. No console errors.
+
 
 - `npm test` still fails 8 existing Grok share-card tests. They read this app's `src/lib/og/site.json` title `SOLSCAN` and expect a fixture title such as `Hello World`. That is the platform injector, not the security engine. Rank and score tests pass.
 - No Phantom, Solflare, or Jupiter approval was clicked. This environment has no extension.

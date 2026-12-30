@@ -4,7 +4,7 @@ import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import appCss from "../styles.css?url";
 
-const APP_NAME = "SOLSCAN";
+const APP_NAME = "SOLSCAN Quantum";
 
 export const Route = createRootRoute({
   head: () => ({
@@ -14,7 +14,7 @@ export const Route = createRootRoute({
       { title: APP_NAME },
       {
         name: "description",
-        content: "Connect a Solana wallet. SOLSCAN reads the portfolio, prices, and independent risk scores.",
+        content: "Solana portfolio intelligence. Real balances, source-backed prices, and explainable security scores.",
       },
       { name: "theme-color", content: "#07060C" },
     ],
