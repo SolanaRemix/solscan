@@ -1,0 +1,36 @@
+{
+  "url": "http://127.0.0.1:8080/",
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "title": "SOLSCAN Quantum",
+      "hasCanvas": false,
+      "bodyTextLen": 506,
+      "bodyTextHash": "755aea08abf656806159f21f0f15be985d13c813a67c275da41cffc518da6827",
+      "bodyTextPrefix": "SOLSCAN Overview Portfolio Security NFTs Accounts Desk Settings ",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview.png"
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "title": "SOLSCAN Quantum",
+      "hasCanvas": false,
+      "bodyTextLen": 497,
+      "bodyTextHash": "5352ccc2c9e0820ac0d926caf918ec967e479c33070c5dd7bd7193722bd391b1",
+      "bodyTextPrefix": "SOLSCAN Desk Connect Overview DELAYED Waiting for Jupiter… WALLE",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview-mobile.png"
+    }
+  },
+  "brandWarnings": [],
+  "authWarnings": [],
+  "verdictFile": "/workspace/screenshots/app-builder-preview.json"
+}

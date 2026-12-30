@@ -7,9 +7,9 @@
       "status": 200,
       "title": "SOLSCAN Quantum",
       "hasCanvas": false,
-      "bodyTextLen": 593,
-      "bodyTextHash": "6d36930fb0387a26a2e43780a4bc4ac954e35a546a1cb0f25d47153ccffbe7be",
-      "bodyTextPrefix": "SOLSCAN Overview Portfolio Security NFTs Accounts Settings Conne",
+      "bodyTextLen": 506,
+      "bodyTextHash": "755aea08abf656806159f21f0f15be985d13c813a67c275da41cffc518da6827",
+      "bodyTextPrefix": "SOLSCAN Overview Portfolio Security NFTs Accounts Desk Settings ",
       "horizontalOverflow": false,
       "consoleErrors": [],
       "pageErrors": [],
@@ -21,9 +21,9 @@
       "status": 200,
       "title": "SOLSCAN Quantum",
       "hasCanvas": false,
-      "bodyTextLen": 525,
-      "bodyTextHash": "6d1eef56dfa286d1feac7fe20c53ab857c49bf1e3bb70683e8e6b8a7754f338a",
-      "bodyTextPrefix": "SOLSCAN Connect Overview DELAYED Waiting for Jupiter… WALLET Con",
+      "bodyTextLen": 622,
+      "bodyTextHash": "c2c179ef68a5c53809f197703aa20f505b82e5c12b2171e99981271e5802cf5d",
+      "bodyTextPrefix": "SOLSCAN Desk Connect Overview DELAYED SOL DELAYED $59.93 +1.0% ·",
       "horizontalOverflow": false,
       "consoleErrors": [],
       "pageErrors": [],
@@ -35,6 +35,6 @@
   "verdictFile": "/workspace/screenshots/app-builder-built.json",
   "divergesFromBaseline": true,
   "baselineReasons": [
-    "desktop: body text changed (501 -> 593 chars, hash mismatch)"
+    "mobile: body text changed (497 -> 622 chars, hash mismatch)"
   ]
 }
