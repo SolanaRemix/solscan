@@ -7,9 +7,9 @@
       "status": 200,
       "title": "SOLSCAN Quantum",
       "hasCanvas": false,
-      "bodyTextLen": 826,
-      "bodyTextHash": "21aabab7b47e4c2b683db7d8429e4cd17692de842fb0dff70125f1c71d39b809",
-      "bodyTextPrefix": "SOLSCAN Overview Portfolio Security NFTs Accounts Intelligence S",
+      "bodyTextLen": 593,
+      "bodyTextHash": "6d36930fb0387a26a2e43780a4bc4ac954e35a546a1cb0f25d47153ccffbe7be",
+      "bodyTextPrefix": "SOLSCAN Overview Portfolio Security NFTs Accounts Settings Conne",
       "horizontalOverflow": false,
       "consoleErrors": [],
       "pageErrors": [],
@@ -21,9 +21,9 @@
       "status": 200,
       "title": "SOLSCAN Quantum",
       "hasCanvas": false,
-      "bodyTextLen": 790,
-      "bodyTextHash": "ae5301050ed007d9b6e0c7df563ba1ef50fc16b1dd10381e6eb4168e138beedf",
-      "bodyTextPrefix": "SOLSCAN Connect SOLANA INTELLIGENCE Overview Polled Jupiter pric",
+      "bodyTextLen": 525,
+      "bodyTextHash": "6d1eef56dfa286d1feac7fe20c53ab857c49bf1e3bb70683e8e6b8a7754f338a",
+      "bodyTextPrefix": "SOLSCAN Connect Overview DELAYED Waiting for Jupiter… WALLET Con",
       "horizontalOverflow": false,
       "consoleErrors": [],
       "pageErrors": [],
@@ -33,6 +33,8 @@
   "brandWarnings": [],
   "authWarnings": [],
   "verdictFile": "/workspace/screenshots/app-builder-built.json",
-  "divergesFromBaseline": false,
-  "baselineReasons": []
+  "divergesFromBaseline": true,
+  "baselineReasons": [
+    "desktop: body text changed (501 -> 593 chars, hash mismatch)"
+  ]
 }
