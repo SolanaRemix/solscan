@@ -55,3 +55,9 @@ No seed phrases, private keys, or hidden fees. Connect is read-only. Blockchain 
 ## Explicit non-goals
 
 Full genesis tracing, whale tape, Helius as a required dependency, shared user accounts, and a fee treasury. See IMPLEMENTATION_STATUS.md.
+
+## V4 visual pressure
+
+The overview leads with value, one health gauge, a risk count, and an action count. Every fungible row carries a buy/sell scale from Jupiter Token API V2 stats.
+
+`buyPressure = buy / (buy + sell) * 100` on one consistent pair: organic buy with organic sell when both exist, otherwise total buy with total sell. Never mix the two. Windows shown are only 5m, 1h, 6h, and 24h. Missing volume is NO SIGNAL. Both zero is NO ACTIVITY. A provider timestamp older than 15 minutes is STALE. The percent is not a price prediction. NFT quotes stay out of verified wealth.

@@ -32,7 +32,7 @@ VERIFIED means a live response or simulation was observed, not merely that code 
 | Admin RBAC, fee writes, denylist edits | BLOCKED | Operator page is read-only | No accounts |
 | Helius DAS | BLOCKED | Not required | Compressed NFT inventory is not claimed |
 | Shared database | BLOCKED | History and the last pasted address stay in `localStorage` | See DATABASE_SCHEMA.md |
-| Production host | BLOCKED | `9ba125e` is on `main` at SolanaRemix/solscan. Immediately after that push, https://solscan.grok.me still served the older nav (Home, Scan, Portfolio, Radar, Settings) and the sentence “Prices are live.” GitHub reports zero deployments for the repo | The host has not picked up this commit |
+| Production host | BLOCKED | `a48e999` is on `main`. https://solscan.grok.me was fetched after that push and still served the previous Quantum shell: Intelligence in the nav and the sentence “Polled Jupiter prices. Never marked live.” The 5m/1h/6h/24h pressure scale was not on that page | The host has not picked up the pressure-scale commit |
 
 ## Source map
 
