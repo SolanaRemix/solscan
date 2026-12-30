@@ -1,6 +1,6 @@
 import { s as __toESM } from "../_runtime.mjs";
 import { S as require_jsx_runtime, b as useNavigate } from "../_libs/@tanstack/react-router+[...].mjs";
-import { i as Search } from "../_libs/lucide-react.mjs";
+import { a as Search } from "../_libs/lucide-react.mjs";
 import { n as require_react } from "../_libs/@emotion/react+[...].mjs";
 // node_modules/.nitro/vite/services/ssr/assets/search-hfOesWO1.js
 var import_react = /* @__PURE__ */ __toESM(require_react());
