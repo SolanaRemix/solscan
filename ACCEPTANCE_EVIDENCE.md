@@ -1,30 +1,34 @@
 # Acceptance evidence
 
-Observed 2026-12-30 against Solana mainnet. Figures move with the chain.
+Observed against Solana mainnet from the running app. Figures move with the chain.
 
-## V2 portfolio
+## V3 wallet and portfolio
 
-- Public wallet `9AhKqLR67hwapvG8SA2JFXaCshXc9nALJjpKaHZrsbkw`.
-- Finalized `getBalance`: 216,966,553 lamports (0.216966553 SOL) at slot 487922029 via `api.mainnet-beta.solana.com`.
-- Token accounts: 129 SPL, 16 Token-2022. 8 zero-balance accounts were excluded from the asset list.
-- Priced rows included BonkEarn (~$40.4k), USDC 16,380.67 (~$16,375, score 95), JUP 1,300, PENGU, USDT, and native SOL. Icons came from Jupiter https URLs.
-- Jupiter Price API V3 priced BONK at about $0.000001896 with block id 487921807 and a 24h change. Freshness `live`. SOLSCAN did not store Jupiter's organic score.
-- BONK mint read: supply about 87,994,156,553,985.8, mint authority null, freeze authority null, score 97.
-- Portfolio score was value-weighted. Unpriced rows were excluded and labeled, not treated as safe.
-- A generated empty keypair returned 0 lamports, 0 assets, status `empty`.
-- `not-an-address` returned "That is not a valid Solana address."
-- The same wallet in the browser showed the four largest holdings and "134 more assets" with no console errors.
-- BonkEarn's asset page showed the mint, copy control, Solana Explorer link, score breakdown, and a transfer-fee finding.
-- Wallet window: 12 signatures. Age text says "at least as old as" the oldest sample. Program `BGUM…` was listed as an observed interaction, not as ownership.
+- Jupiter Unified Wallet Kit `@jup-ag/wallet-adapter@0.2.6` opened its modal in the desktop preview. Visible rows included Jupiter Wallet, Phantom, Solflare, Backpack, and other Wallet Standard wallets. Console had no uncaught errors.
+- `VITE_REOWN_PROJECT_ID` is unset. The connect panel says Jupiter Mobile and WalletConnect QR need that host variable. No project ID was invented. Injected-wallet discovery still runs.
+- `@jup-ag/jup-mobile-adapter@0.0.2` and Reown AppKit `1.8.15` are installed and mounted only when that variable is present.
+- Public wallet `9AhKqLR67hwapvG8SA2JFXaCshXc9nALJjpKaHZrsbkw` scanned automatically after the address was submitted.
+- Result on screen: portfolio value about $54,150, 24h about -5.2% because priced coverage was treated as reliable, security gauge 95, classification "Low detected risk", confidence 59%, coverage 100% of the scored book.
+- Counts: discovered 138, analyzed 138, remaining 0, unpriced 119, unsupported 0, failed provider requests 1.
+- Timers: slot 487932298, RPC ok, scan duration 9.3s, price age counted in seconds, next refresh counted down. The clock is local. It does not request the network every second.
+- A high finding rendered for MMYRO with the active mint authority and a top-holder note. The note says a pool can sit inside that percentage.
+- Ranking unit test: a 9-decimal raw balance of 1e12 at a tiny price ranks below a 6-decimal balance worth more dollars. Overflow stays in `remaining` instead of being dropped.
+- Asset score unit tests still pass, including "missing holder data is unknown" and "one critical dust token does not erase a large clean balance."
+- Production build completed and the built app rendered the same home screen as the dev preview, with no console errors and no layout divergence.
 
-## Scanner path (still in the app)
+## Earlier scanner evidence still in force
 
-- BONK program `spl-token`, mint and freeze authorities null on the earlier scanner probe.
-- DexScreener and RugCheck remain on the token scanner only. RugCheck's score is not reused.
-- Mad Lads mint `HRZoKgciKjjRoz7fScWtT8K4d1pCG7GtUfwY9UyhaFZf` previously scored high risk because mint and freeze authorities were still set. No floor was invented.
-- Cleanup simulation of two empty accounts logged `Instruction: CloseAccount`. Service fee 0. The wallet address itself was rejected as "Not a token account."
-- No signed transaction was broadcast.
+- BONK and USDC mint reads, RugCheck holders, and DexScreener liquidity stay on the token scanner only.
+- Mad Lads previously scored high risk because mint and freeze authorities were still set. No floor was invented.
+- Cleanup simulation of two empty accounts logged CloseAccount. The wallet address itself was rejected as "Not a token account."
+
+## Checks that did not pass or were not possible
+
+- `npm test` still fails 8 existing Grok share-card tests. They read this app's `src/lib/og/site.json` title `SOLSCAN` and expect a fixture title such as `Hello World`. That is the platform injector, not the security engine. Rank and score tests pass.
+- No Phantom, Solflare, or Jupiter approval was clicked. This environment has no extension.
+- iPhone Safari, iPad Safari, and Android Chrome were not driven. Deep links and the Reown path are implemented, not verified on a device.
+- App Store and Play Store approval is not claimed.
 
 ## Not claimed
 
-A clicked Phantom approval, compressed-NFT inventory via Helius, complete historical tracing, or a confirmed mainnet cleanup signature.
+A signed mainnet cleanup, compressed-NFT inventory via Helius, complete historical tracing, or Jupiter Organic Score as a safety rating.

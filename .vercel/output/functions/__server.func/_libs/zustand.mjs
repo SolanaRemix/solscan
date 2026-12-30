@@ -1,5 +1,5 @@
 import { s as __toESM } from "../_runtime.mjs";
-import { Jt as require_react } from "./@tanstack/react-router+[...].mjs";
+import { n as require_react } from "./@emotion/react+[...].mjs";
 // node_modules/zustand/esm/vanilla.mjs
 var import_react = /* @__PURE__ */ __toESM(require_react(), 1);
 var createStoreImpl = (createState) => {

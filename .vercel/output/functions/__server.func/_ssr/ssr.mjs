@@ -1,9 +1,10 @@
 import "../_runtime.mjs";
 import { a as mergeHeaders, c as makeSerovalPlugin, i as defaultSerovalDeserializerPlugins, l as toCrossJSONAsync, m as createSerializationAdapter, n as getNormalizedURL, o as parseSetCookie, r as createRawStreamRPCPlugin, s as splitSetCookieString, t as attachRouterServerSsrUtils, u as toCrossJSONStream } from "../_libs/@tanstack/router-core+[...].mjs";
-import { Bt as invariant, Ft as resolveManifestCssLink, Gt as isRedirect, Ht as isDangerousProtocol, It as waitForReason, Jt as require_react, Kt as parseRedirect, Lt as _getRenderedMatches, Mt as getScriptPreloadAttrs, Nt as getStylesheetHref, Pt as resolveManifestAssetLink, S as require_jsx_runtime, Ut as isPromise, Wt as rootRouteId, a as isSsrResponse, i as disposeSsrResponse, n as bindSsrResponseToRequest, o as normalizeSsrResponse, p as RouterProvider, qt as isNotFound, r as defineHandlerCallback, s as stripSsrResponseBody, t as renderRouterToStream } from "../_libs/@tanstack/react-router+[...].mjs";
+import { Bt as invariant, Ft as resolveManifestCssLink, Gt as isRedirect, Ht as isDangerousProtocol, It as waitForReason, Kt as parseRedirect, Lt as _getRenderedMatches, Mt as getScriptPreloadAttrs, Nt as getStylesheetHref, Pt as resolveManifestAssetLink, S as require_jsx_runtime, Ut as isPromise, Wt as rootRouteId, a as isSsrResponse, i as disposeSsrResponse, n as bindSsrResponseToRequest, o as normalizeSsrResponse, p as RouterProvider, qt as isNotFound, r as defineHandlerCallback, s as stripSsrResponseBody, t as renderRouterToStream } from "../_libs/@tanstack/react-router+[...].mjs";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { t as fromJSON } from "../_libs/seroval.mjs";
 import { n as createServerHistory } from "../_libs/tanstack__history.mjs";
+import { n as require_react } from "../_libs/@emotion/react+[...].mjs";
 require_react();
 var import_jsx_runtime = require_jsx_runtime();
 function StartServer(props) {
@@ -483,7 +484,7 @@ function getSerializedResponseState() {
 * the dev styles URL for route-scoped CSS collection.
 */
 async function getStartManifest(matchedRoutes) {
-	const { tsrStartManifest } = await import("../_tanstack-start-manifest_v-Ba9JZ6yb.mjs");
+	const { tsrStartManifest } = await import("../_tanstack-start-manifest_v-BN_Jpeo5.mjs");
 	const startManifest = tsrStartManifest();
 	let routes = startManifest.routes;
 	routes[rootRouteId];
@@ -505,55 +506,59 @@ async function getStartManifest(matchedRoutes) {
 var manifest = {
 	"0c2c066efe3569fbc284c0c929e82365bbd070557348e9e6fe883bd068404a61": {
 		functionName: "resolveInput_createServerFn_handler",
-		importer: () => import("./api-033YWo0Z.mjs")
+		importer: () => import("./api-DfzUxSal.mjs")
 	},
 	"2bc7612a95fddb7d79a826870b7699530abc60707ad1992cd0d4ff73e41eb98e": {
 		functionName: "inspectMint_createServerFn_handler",
-		importer: () => import("./api-033YWo0Z.mjs")
+		importer: () => import("./api-DfzUxSal.mjs")
 	},
 	"4c8597f89025ef233a6f9e96251a90023ee30da464e2d944d87e4593e646c85c": {
 		functionName: "fetchMintIntel_createServerFn_handler",
-		importer: () => import("./api-033YWo0Z.mjs")
+		importer: () => import("./api-DfzUxSal.mjs")
 	},
 	"65776dd400e3a156bee80738ed00dae0e0b003371175675ffc87a8133cf44796": {
 		functionName: "submitCleanup_createServerFn_handler",
-		importer: () => import("./api-033YWo0Z.mjs")
+		importer: () => import("./api-DfzUxSal.mjs")
 	},
 	"701f14ca0c90581712b7f7336f6b97e0995ad970efe263109fcc9045ec3135b1": {
 		functionName: "scanPortfolio_createServerFn_handler",
-		importer: () => import("./api-033YWo0Z.mjs")
+		importer: () => import("./api-DfzUxSal.mjs")
+	},
+	"7afe5e8b8901302619942990313da28c3406d5a2fe880c1e6acace3956043129": {
+		functionName: "previewPortfolio_createServerFn_handler",
+		importer: () => import("./api-DfzUxSal.mjs")
 	},
 	"82766eff5ea3495ca8f8d564a921f297e10d5221af3043f53f9eb6bac560f13a": {
 		functionName: "fetchHealth_createServerFn_handler",
-		importer: () => import("./api-033YWo0Z.mjs")
+		importer: () => import("./api-DfzUxSal.mjs")
 	},
 	"8e3efd7b0248dcbae096cf46711e5acdfd11282fae4f8fefeeb67a840354dbcc": {
 		functionName: "prepareCleanup_createServerFn_handler",
-		importer: () => import("./api-033YWo0Z.mjs")
+		importer: () => import("./api-DfzUxSal.mjs")
 	},
 	"a4ce496d5b070130db97c196ebda11ce94ed2db7f5a82d361a287dce6f09fdf9": {
 		functionName: "fetchMintCore_createServerFn_handler",
-		importer: () => import("./api-033YWo0Z.mjs")
+		importer: () => import("./api-DfzUxSal.mjs")
 	},
 	"af842f38005191690c1a47abc968d1bf2ff10c5c6cb1f3e4b8ef86f7fad9a944": {
 		functionName: "fetchMintMarket_createServerFn_handler",
-		importer: () => import("./api-033YWo0Z.mjs")
+		importer: () => import("./api-DfzUxSal.mjs")
 	},
 	"be9aa646d8d4b1c34c26a3d0c6d20fa6f332206b9a655711e6ad6a1df114fc20": {
 		functionName: "fetchMintActivity_createServerFn_handler",
-		importer: () => import("./api-033YWo0Z.mjs")
+		importer: () => import("./api-DfzUxSal.mjs")
 	},
 	"d2ff312416466ae56331843567639003239327d6eeddf792d469d4e5cd8ac442": {
 		functionName: "fetchWallet_createServerFn_handler",
-		importer: () => import("./api-033YWo0Z.mjs")
+		importer: () => import("./api-DfzUxSal.mjs")
 	},
 	"e56057de0b856b496692afbfbe4e4005596ca77981bb6f55e208fb53bbce9c6e": {
 		functionName: "fetchCreator_createServerFn_handler",
-		importer: () => import("./api-033YWo0Z.mjs")
+		importer: () => import("./api-DfzUxSal.mjs")
 	},
 	"ef6edede55cb8dcaf10286ea1081d81f5bfcf9656c380025e7af87728dc44400": {
 		functionName: "fetchRadar_createServerFn_handler",
-		importer: () => import("./api-033YWo0Z.mjs")
+		importer: () => import("./api-DfzUxSal.mjs")
 	}
 };
 async function getServerFnById(id, access) {
@@ -2040,7 +2045,7 @@ var getBaseManifest = getProdBaseManifest;
 var createEarlyHintsForRequest = createEarlyHintsCollector;
 async function loadEntries() {
 	const [routerEntry, startEntry, pluginAdapters] = await Promise.all([
-		import("./router-nXHm2kM1.mjs").then((n) => n.t),
+		import("./router-B_2bweAR.mjs").then((n) => n.t),
 		import("./start-COmmreO7.mjs"),
 		import("./empty-plugin-adapters-CeyhLWeJ.mjs")
 	]);

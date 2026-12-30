@@ -11,11 +11,8 @@ export type HistoryItem = {
 };
 
 type Session = {
-  wallet: string | null;
-  walletName: string | null;
   manualAddress: string | null;
   history: HistoryItem[];
-  setWallet: (wallet: string | null, walletName: string | null) => void;
   setManualAddress: (address: string | null) => void;
   remember: (item: HistoryItem) => void;
   clearHistory: () => void;
@@ -24,16 +21,8 @@ type Session = {
 export const useSession = create<Session>()(
   persist(
     (set) => ({
-      wallet: null,
-      walletName: null,
       manualAddress: null,
       history: [],
-      setWallet: (wallet, walletName) =>
-        set((state) => ({
-          wallet,
-          walletName,
-          manualAddress: wallet ? null : state.manualAddress,
-        })),
       setManualAddress: (manualAddress) => set({ manualAddress }),
       remember: (item) =>
         set((state) => ({
@@ -41,6 +30,10 @@ export const useSession = create<Session>()(
         })),
       clearHistory: () => set({ history: [] }),
     }),
-    { name: "solscan.v1", skipHydration: true },
+    {
+      name: "solscan.v1",
+      skipHydration: true,
+      partialize: (state) => ({ manualAddress: state.manualAddress, history: state.history }),
+    },
   ),
 );

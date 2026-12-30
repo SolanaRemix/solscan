@@ -10,6 +10,35 @@ type ParsedMint = {
   extensions?: { extension?: string; state?: Record<string, unknown> }[];
 };
 
+/** One-byte mint decimals (offset 44). Used only to rank balances, not as a security result. */
+export async function readDecimals(mints: string[]): Promise<Map<string, number | null>> {
+  const out = new Map<string, number | null>();
+  for (let i = 0; i < mints.length; i += 100) {
+    const batch = mints.slice(i, i + 100);
+    try {
+      const { result } = await rpc<{ value: ({ data?: [string, string] } | null)[] }>(
+        "getMultipleAccounts",
+        [batch, { encoding: "base64", commitment: "finalized", dataSlice: { offset: 44, length: 1 } }],
+        18_000,
+      );
+      result.value.forEach((account, index) => {
+        const mint = batch[index];
+        if (!mint) return;
+        const encoded = account?.data?.[0];
+        if (!encoded) {
+          out.set(mint, null);
+          return;
+        }
+        const byte = Buffer.from(encoded, "base64")[0];
+        out.set(mint, byte == null || byte > 18 ? null : byte);
+      });
+    } catch {
+      for (const mint of batch) if (!out.has(mint)) out.set(mint, null);
+    }
+  }
+  return out;
+}
+
 export async function readMints(mints: string[]): Promise<Map<string, ChainMint>> {
   const out = new Map<string, ChainMint>();
   for (let i = 0; i < mints.length; i += 100) {

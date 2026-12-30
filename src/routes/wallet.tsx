@@ -21,7 +21,7 @@ export const Route = createFileRoute("/wallet")({
 
 function WalletPage() {
   const { address } = Route.useSearch();
-  const { wallet, provider } = useWallet();
+  const { wallet, signTransaction } = useWallet();
   const remember = useSession((s) => s.remember);
   const [report, setReport] = useState<WalletReport | null>(null);
   const [loading, setLoading] = useState(false);
@@ -85,7 +85,7 @@ function WalletPage() {
   }
 
   async function signAndSend() {
-    if (!plan?.blockhash || !provider?.signTransaction || !report) return;
+    if (!plan?.blockhash || !signTransaction || !report) return;
     if (wallet !== report.address) {
       setResult("Connect the wallet that owns these accounts. SOLSCAN will not ask a different wallet to sign.");
       return;
@@ -97,7 +97,7 @@ function WalletPage() {
         owner: report.address,
         blockhash: plan.blockhash,
         accounts: plan.accounts,
-        signTransaction: provider.signTransaction,
+        signTransaction,
       });
       const sent = await submitCleanup({ data: { tx } });
       if (!sent.ok) setResult(sent.error ?? "The transaction was not confirmed.");

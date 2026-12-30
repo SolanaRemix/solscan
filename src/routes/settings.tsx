@@ -42,6 +42,14 @@ function SettingsPage() {
           </Link>
         </div>
       </section>
+      <section className="card mt-4 p-4 text-sm leading-relaxed text-muted">
+        <h2 className="font-semibold text-fg">Install</h2>
+        <p className="mt-2">SOLSCAN can be installed as a PWA from the browser share sheet or install prompt. That is not an App Store or Google Play listing. Store distribution needs a separate native package and review.</p>
+        <p className="mt-2">
+          Jupiter Mobile and WalletConnect QR use Reown only when VITE_REOWN_PROJECT_ID is set on the host.{" "}
+          {import.meta.env.VITE_REOWN_PROJECT_ID ? "A project ID is configured." : "No project ID is configured, so injected wallets stay available and QR pairing stays off."}
+        </p>
+      </section>
       <section className="card mt-4 p-4 text-sm">
         <h2 className="font-semibold">Fees</h2>
         <p className="mt-2 text-muted">

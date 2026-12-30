@@ -112,6 +112,41 @@ export type WalletIntel = {
   ownershipNote: string;
 };
 
+export type RemainingMint = {
+  mint: string;
+  reason: "analysis-cap" | "price-sample-cap";
+};
+
+export type PortfolioCoverage = {
+  discovered: number;
+  analyzed: number;
+  remaining: number;
+  unsupported: number;
+  unpriced: number;
+  failed: { name: string; detail: string }[];
+};
+
+export type ScanTiming = {
+  startedAt: string;
+  finishedAt: string;
+  durationMs: number;
+  priceObservedAt: string | null;
+  metadataObservedAt: string | null;
+  rpcStatus: "ok" | "degraded" | "down";
+};
+
+export type PortfolioPreview = {
+  ok: boolean;
+  error?: string;
+  address: string;
+  solLamports: number | null;
+  slot: number | null;
+  discovered: number;
+  splMints: number;
+  token2022Mints: number;
+  zeroAccounts: number;
+};
+
 export type PortfolioReport = {
   ok: boolean;
   error?: string;
@@ -123,6 +158,9 @@ export type PortfolioReport = {
   hiddenZeroAccounts: number;
   analyzedMints: number;
   skippedMints: number;
+  remaining: RemainingMint[];
+  coverage: PortfolioCoverage;
+  timing: ScanTiming;
   totals: {
     pricedUsd: number | null;
     change24hUsd: number | null;

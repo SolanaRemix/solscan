@@ -4,7 +4,7 @@ import { useSession } from "./store";
 import { mobileWalletLinks, useWallet } from "./use-wallet";
 
 export function ConnectPanel() {
-  const { ready, choices, picking, busy, error, connect } = useWallet();
+  const { ready, busy, error, connect, mobileStatus } = useWallet();
   const setManualAddress = useSession((s) => s.setManualAddress);
   const [draft, setDraft] = useState("");
   const [localError, setLocalError] = useState<string | null>(null);
@@ -34,23 +34,19 @@ export function ConnectPanel() {
     <section className="glass mt-5 p-4">
       <h2 className="text-lg font-semibold">Connect a wallet</h2>
       <p className="mt-1 text-sm leading-relaxed text-muted">
-        Read-only. SOLSCAN never asks for a seed phrase, never signs unless you later approve a separate transaction, and never moves assets on connect.
+        Jupiter, Phantom, Solflare, Backpack, and other Wallet Standard wallets. Read-only until you approve a separate transaction. SOLSCAN never asks for a seed phrase.
       </p>
-      {!ready ? <p className="mt-4 text-sm text-muted">Checking this browser…</p> : null}
-      {picking || choices.length > 1 ? (
-        <div className="mt-4 grid gap-2">
-          {choices.map((name) => (
-            <button key={name} type="button" className="btn btn-primary" disabled={busy} onClick={() => void connect(name)}>
-              {busy ? "Waiting…" : `Connect ${name}`}
-            </button>
-          ))}
-        </div>
-      ) : (
-        <button type="button" className="btn btn-primary mt-4 w-full" disabled={!ready || busy} onClick={() => void connect()}>
-          {busy ? "Waiting for approval…" : "Connect wallet"}
-        </button>
-      )}
+      <button type="button" className="btn btn-primary mt-4 w-full" disabled={!ready || busy} onClick={() => connect()}>
+        {busy ? "Waiting for approval…" : ready ? "Connect wallet" : "Starting wallet kit…"}
+      </button>
       {error ? <p className="mt-3 text-sm text-amber">{error}</p> : null}
+      {mobileStatus === "needs-project-id" ? (
+        <p className="mt-3 text-sm leading-relaxed text-amber">
+          Jupiter Mobile and WalletConnect QR need VITE_REOWN_PROJECT_ID on the host. Injected wallets still connect. No project ID was invented.
+        </p>
+      ) : (
+        <p className="mt-3 text-sm text-muted">WalletConnect QR is available for Jupiter Mobile, Phantom, and Solflare. Approval returns you to this screen.</p>
+      )}
       {narrow && links.length ? (
         <div className="mt-4 grid gap-2 sm:grid-cols-2">
           {links.map((link) => (

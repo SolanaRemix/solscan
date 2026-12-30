@@ -2,14 +2,16 @@ import { RECOGNIZED_MINTS } from "../../lib/solana/known.ts";
 import { cached } from "../../lib/solana/rpc.server.ts";
 import { getTokenMetas, metaObservedAt, type JupiterToken } from "../metadata/jupiter.ts";
 import { getPrices } from "../pricing/jupiter.ts";
+import { rankHoldings } from "./rank.ts";
 import { scoreFromRules } from "../scoring/asset.ts";
 import { scorePortfolio } from "../scoring/portfolio.ts";
-import { formatUnits, readMints } from "../token/mints.ts";
-import type { AssetRecord, PortfolioReport, PriceQuote, TokenMeta } from "../types.ts";
+import { formatUnits, readDecimals, readMints } from "../token/mints.ts";
+import type { AssetRecord, PortfolioPreview, PortfolioReport, PriceQuote, RemainingMint, ScanTiming, TokenMeta } from "../types.ts";
 import { asAddress, discoverWallet, WSOL, type HoldingRow } from "../wallet/discover.ts";
 import { readWalletIntel } from "../wallet/intelligence.ts";
 
 const MAX_MINTS = 160;
+const PRICE_SAMPLE = 400;
 const inflight = new Map<string, Promise<PortfolioReport>>();
 
 export function scanPortfolio(address: string): Promise<PortfolioReport> {
@@ -23,6 +25,24 @@ export function scanPortfolio(address: string): Promise<PortfolioReport> {
     if (inflight.get(key) === pending) inflight.delete(key);
   });
   return pending;
+}
+
+export async function previewPortfolio(address: string): Promise<PortfolioPreview> {
+  const key = asAddress(address);
+  if (!key) return { ok: false, error: "That is not a valid Solana address.", address, solLamports: null, slot: null, discovered: 0, splMints: 0, token2022Mints: 0, zeroAccounts: 0 };
+  const discovered = await discoverWallet(key);
+  const failed = discovered.lamports == null && discovered.failedProgram;
+  return {
+    ok: !failed,
+    error: failed ? "Solana RPC did not return a balance or token accounts." : undefined,
+    address: key,
+    solLamports: discovered.lamports,
+    slot: discovered.slot,
+    discovered: discovered.holdings.length + ((discovered.lamports ?? 0) > 0 ? 1 : 0),
+    splMints: discovered.holdings.filter((row) => row.program === "spl-token").length,
+    token2022Mints: discovered.holdings.filter((row) => row.program === "token-2022").length,
+    zeroAccounts: discovered.zeroAccounts,
+  };
 }
 
 export async function inspectMint(mint: string, balance?: { raw: string; accounts: number; program: HoldingRow["program"] }): Promise<AssetRecord | { ok: false; error: string }> {
@@ -41,21 +61,24 @@ export async function inspectMint(mint: string, balance?: { raw: string; account
 }
 
 async function run(address: string): Promise<PortfolioReport> {
-  const checkedAt = new Date().toISOString();
+  const startedAt = new Date().toISOString();
+  const startedMs = Date.now();
   const discovered = await discoverWallet(address);
   const sources = [...discovered.sources];
   if (discovered.lamports == null && discovered.failedProgram) {
     return {
-      ...emptyReport(address, checkedAt),
+      ...emptyReport(address, startedAt, timing(startedAt, startedMs, null, null, "down")),
       ok: false,
       error: "Solana RPC did not return a balance or token accounts.",
       sources,
+      coverage: coverageOf(0, 0, [], [], sources),
     };
   }
 
-  const ranked = [...discovered.holdings].sort((a, b) => (a.raw > b.raw ? -1 : 1));
-  const selected = ranked.slice(0, MAX_MINTS);
-  const skipped = ranked.length - selected.length;
+  const picked = await selectHoldings(discovered.holdings);
+  const selected = picked.selected;
+  const remaining = picked.remaining;
+  const skipped = remaining.length;
   const mints = selected.map((row) => row.mint);
   const priceIds = [...new Set([WSOL, ...mints])];
 
@@ -71,7 +94,6 @@ async function run(address: string): Promise<PortfolioReport> {
   else sources.push({ name: "Jupiter Price API V3", status: "ok", detail: `${prices.quotes.size} quotes` });
 
   const observedAt = metaObservedAt();
-  const metaStatus = metas.error ? "unavailable" : "ok";
   const assets: AssetRecord[] = [];
   const solPrice = prices.quotes.get(WSOL) ?? null;
   if ((discovered.lamports ?? 0) > 0) {
@@ -119,16 +141,23 @@ async function run(address: string): Promise<PortfolioReport> {
   }
 
   const portfolioScore = scorePortfolio(assets);
+  const finishedAt = new Date().toISOString();
+  const priceObservedAt = latest(assets.map((asset) => (asset.price.freshness === "live" ? asset.price.observedAt : null)));
+  const metadataObservedAt = metas.tokens.size ? observedAt : null;
+  const rpcStatus = rpcHealth(sources);
   return {
     ok: true,
     address,
-    checkedAt,
+    checkedAt: finishedAt,
     slot: discovered.slot,
     solLamports: discovered.lamports,
     assets,
     hiddenZeroAccounts: discovered.zeroAccounts,
     analyzedMints: selected.length,
     skippedMints: skipped,
+    remaining,
+    coverage: coverageOf(discovered.holdings.length + ((discovered.lamports ?? 0) > 0 ? 1 : 0), assets.length, assets, remaining, sources),
+    timing: timing(startedAt, startedMs, priceObservedAt, metadataObservedAt, rpcStatus, finishedAt),
     totals: {
       pricedUsd: assets.some((asset) => asset.valueUsd != null) ? roundUsd(pricedUsd) : null,
       change24hUsd: changeUsd == null ? null : roundUsd(changeUsd),
@@ -155,7 +184,6 @@ function buildAsset(
   const recognized = Boolean(RECOGNIZED_MINTS[row.mint]);
   const known = RECOGNIZED_MINTS[row.mint];
   const decimals = chain?.decimals ?? (typeof token?.decimals === "number" ? token.decimals : null);
-  const supplyUi = chain?.supplyUi ?? null;
   const nft = decimals === 0 && chain?.supplyRaw === "1";
   const icon = safeIcon(token?.icon);
   const name = token?.name || known?.name || (nft ? "Unlisted NFT" : "Unknown token");
@@ -329,10 +357,11 @@ function roundUsd(value: number) {
 }
 
 function invalid(address: string): PortfolioReport {
-  return { ...emptyReport(address, new Date().toISOString()), ok: false, error: "That is not a valid Solana address." };
+  const startedAt = new Date().toISOString();
+  return { ...emptyReport(address, startedAt, timing(startedAt, Date.now(), null, null, "down")), ok: false, error: "That is not a valid Solana address." };
 }
 
-function emptyReport(address: string, checkedAt: string): PortfolioReport {
+function emptyReport(address: string, checkedAt: string, scanTiming: ScanTiming): PortfolioReport {
   return {
     ok: false,
     address,
@@ -343,6 +372,9 @@ function emptyReport(address: string, checkedAt: string): PortfolioReport {
     hiddenZeroAccounts: 0,
     analyzedMints: 0,
     skippedMints: 0,
+    remaining: [],
+    coverage: coverageOf(0, 0, [], [], []),
+    timing: scanTiming,
     totals: {
       pricedUsd: null,
       change24hUsd: null,
@@ -367,4 +399,67 @@ function emptyReport(address: string, checkedAt: string): PortfolioReport {
     },
     sources: [],
   };
+}
+
+async function selectHoldings(holdings: HoldingRow[]): Promise<{ selected: HoldingRow[]; remaining: RemainingMint[]; priceError?: string }> {
+  const ordered = [...holdings].sort((a, b) => (a.mint < b.mint ? -1 : a.mint > b.mint ? 1 : 0));
+  const probe = ordered.slice(0, PRICE_SAMPLE);
+  const beyond = ordered.slice(PRICE_SAMPLE);
+  const [decimals, priced] = await Promise.all([readDecimals(probe.map((row) => row.mint)), getPrices(probe.map((row) => row.mint))]);
+  const ranked = rankHoldings(
+    probe.map((row) => ({
+      row,
+      mint: row.mint,
+      raw: row.raw,
+      decimals: decimals.get(row.mint) ?? null,
+      priceUsd: priced.quotes.get(row.mint)?.usd ?? null,
+      recognized: Boolean(RECOGNIZED_MINTS[row.mint]),
+    })),
+    MAX_MINTS,
+  );
+  return {
+    selected: ranked.selected.map((item) => item.row),
+    remaining: [
+      ...ranked.remaining.map((item) => ({ mint: item.mint, reason: "analysis-cap" as const })),
+      ...beyond.map((item) => ({ mint: item.mint, reason: "price-sample-cap" as const })),
+    ],
+    priceError: priced.error,
+  };
+}
+
+function coverageOf(discovered: number, analyzed: number, assets: AssetRecord[], remaining: RemainingMint[], sources: { status: "ok" | "unavailable"; name: string; detail?: string }[]) {
+  return {
+    discovered,
+    analyzed,
+    remaining: remaining.length,
+    unsupported: assets.filter((asset) => asset.kind !== "native" && (asset.program === "unknown" || asset.chain?.ok === false)).length,
+    unpriced: assets.filter((asset) => asset.valueUsd == null).length,
+    failed: sources.filter((source) => source.status === "unavailable").map((source) => ({ name: source.name, detail: source.detail ?? "failed" })),
+  };
+}
+
+function rpcHealth(sources: { name: string; status: "ok" | "unavailable" }[]): ScanTiming["rpcStatus"] {
+  const chain = sources.filter((source) => source.name === "SOL balance" || source.name.endsWith("accounts"));
+  if (!chain.length || chain.every((source) => source.status === "unavailable")) return "down";
+  if (chain.some((source) => source.status === "unavailable")) return "degraded";
+  return "ok";
+}
+
+function timing(startedAt: string, startedMs: number, priceObservedAt: string | null, metadataObservedAt: string | null, rpcStatus: ScanTiming["rpcStatus"], finishedAt = new Date().toISOString()): ScanTiming {
+  return {
+    startedAt,
+    finishedAt,
+    durationMs: Math.max(0, Date.now() - startedMs),
+    priceObservedAt,
+    metadataObservedAt,
+    rpcStatus,
+  };
+}
+
+function latest(values: (string | null)[]) {
+  let best: string | null = null;
+  for (const value of values) {
+    if (value && (!best || value > best)) best = value;
+  }
+  return best;
 }

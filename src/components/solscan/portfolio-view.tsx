@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import type { AssetRecord, PortfolioReport } from "@/engine/types";
+import type { AssetRecord, PortfolioPreview, PortfolioReport } from "@/engine/types";
 import { Gauge } from "./gauge";
 import { money, short, signedPct, unitPrice } from "./format";
 import { TokenIcon } from "./token-icon";
@@ -11,19 +11,32 @@ export function PortfolioSummary({
   error,
   onRefresh,
   compact,
+  now,
+  fetchedAt,
+  preview,
 }: {
   report: PortfolioReport | null;
   phase: "idle" | "loading" | "ready" | "error";
   error: string | null;
   onRefresh: () => void;
   compact?: boolean;
+  now?: number;
+  fetchedAt?: number | null;
+  preview?: PortfolioPreview | null;
 }) {
   if (phase === "loading" && !report) {
     return (
       <section className="glass mt-5 p-5">
-        <p className="kicker">Scanning</p>
+        <p className="kicker scan-dot">Scanning</p>
         <h2 className="mt-2 text-xl font-semibold">Reading the wallet</h2>
-        <p className="mt-2 text-sm text-muted">SOL balance, SPL and Token-2022 accounts, then logos, prices, and the SOLSCAN score. Nothing is signed.</p>
+        {preview?.ok ? (
+          <p className="mt-2 text-sm text-muted">
+            Discovered {preview.discovered} assets ({preview.splMints} SPL, {preview.token2022Mints} Token-2022). Pricing and security analysis are still running.
+          </p>
+        ) : (
+          <p className="mt-2 text-sm text-muted">SOL balance, SPL and Token-2022 accounts, then logos, prices, and the SOLSCAN score. Nothing is signed.</p>
+        )}
+        {preview?.error ? <p className="mt-2 text-sm text-amber">{preview.error}</p> : null}
       </section>
     );
   }
@@ -41,32 +54,32 @@ export function PortfolioSummary({
   }
   if (!report) return null;
   const score = report.portfolioScore;
-  const shown = compact ? report.assets.slice(0, 4) : report.assets;
+  const shown = compact ? report.assets.slice(0, 6) : report.assets;
+  const threats = report.assets.flatMap((asset) => asset.findings.filter((finding) => finding.severity === "CRITICAL" || finding.severity === "HIGH").map((finding) => ({ asset, finding }))).slice(0, 4);
   return (
     <div className="mt-5 grid gap-4">
       <section className="glass p-4">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
-            <p className="kicker">Portfolio</p>
+            <p className="kicker">Portfolio value</p>
             <p className="mt-2 font-mono text-3xl font-semibold">{report.totals.pricedUsd == null ? "—" : money(report.totals.pricedUsd)}</p>
             <p className="mt-1 text-sm text-muted">
               {report.totals.changeReliable ? `24h ${signedPct(report.totals.change24hPct)}` : "24h change withheld until priced coverage is reliable"}
             </p>
             <p className="mt-2 text-sm text-muted">{score.classification}</p>
           </div>
-          <Gauge value={score.value} label={score.status === "incomplete" ? "Incomplete" : score.status === "empty" ? "Empty" : "Score"} />
+          <Gauge value={score.value} label={score.status === "incomplete" ? "Incomplete" : score.status === "empty" ? "Empty" : "Security"} />
         </div>
         <p className="mt-1 text-xs text-faint">Confidence {Math.round(score.confidence * 100)}% · coverage {Math.round(score.coverage * 100)}%. A score is not a guarantee.</p>
-        {report.assets.some((asset) => asset.valueUsd == null) ? (
-          <p className="mt-2 text-xs text-amber">
-            {report.assets.filter((asset) => asset.valueUsd == null).length} assets are UNPRICED. They are excluded from the score and are not treated as safe.
-          </p>
-        ) : null}
         <div className="mt-4 grid grid-cols-3 gap-2">
-          <Metric label="Assets" value={String(report.totals.assetCount)} />
-          <Metric label="Critical" value={String(report.totals.criticalAlerts)} tone={report.totals.criticalAlerts ? "text-ember" : "text-fg"} />
-          <Metric label="Review" value={String(report.totals.reviewCount)} tone={report.totals.reviewCount ? "text-amber" : "text-fg"} />
+          <Metric label="Discovered" value={String(report.coverage.discovered)} />
+          <Metric label="Analyzed" value={String(report.coverage.analyzed)} />
+          <Metric label="Remaining" value={String(report.coverage.remaining)} />
+          <Metric label="Unpriced" value={String(report.coverage.unpriced)} tone={report.coverage.unpriced ? "text-amber" : "text-fg"} />
+          <Metric label="Unsupported" value={String(report.coverage.unsupported)} />
+          <Metric label="Failed" value={String(report.coverage.failed.length)} tone={report.coverage.failed.length ? "text-ember" : "text-fg"} />
         </div>
+        <Freshness report={report} now={now ?? Date.now()} fetchedAt={fetchedAt ?? null} />
         <div className="mt-4 flex gap-2">
           <button type="button" className="btn btn-ghost" onClick={onRefresh}>
             Refresh
@@ -78,23 +91,60 @@ export function PortfolioSummary({
           ) : null}
         </div>
       </section>
+      <section className="card p-4">
+        <h2 className="text-base font-semibold">Threat alerts</h2>
+        {threats.length ? (
+          <ul className="mt-3 grid gap-2">
+            {threats.map(({ asset, finding }) => (
+              <li key={`${asset.mint}-${finding.id}`}>
+                <Link to="/asset" search={{ mint: asset.mint }} className="block text-sm">
+                  <span className={finding.severity === "CRITICAL" ? "font-semibold text-ember" : "font-semibold text-amber"}>{finding.severity}</span>
+                  <span className="text-muted"> · {asset.symbol} · {finding.evidence}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-2 text-sm text-muted">No critical or high findings in the analyzed set. Unknown is not the same as safe.</p>
+        )}
+      </section>
       {score.status === "incomplete" ? (
         <p className="rounded-2xl border border-amber/40 bg-ink px-3 py-3 text-sm text-amber">INCOMPLETE ANALYSIS. Missing evidence is unknown, not safe.</p>
       ) : null}
-      {compact ? <AssetList assets={shown} /> : null}
+      <AssetList assets={shown} />
       {compact && report.assets.length > shown.length ? (
         <Link to="/portfolio" className="text-sm text-cyan">
-          {report.assets.length - shown.length} more assets
+          {report.assets.length - shown.length} more analyzed assets
         </Link>
+      ) : null}
+      {report.remaining.length ? (
+        <section className="card p-4">
+          <h2 className="text-base font-semibold">Not analyzed this pass</h2>
+          <p className="mt-1 text-sm text-muted">These mints were discovered and left visible. They are not scored and they are not treated as safe.</p>
+          <ul className="mt-3 grid gap-1">
+            {report.remaining.slice(0, 8).map((item) => (
+              <li key={item.mint} className="flex items-center justify-between gap-2 text-xs">
+                <span className="truncate font-mono text-muted">{short(item.mint, 6, 6)}</span>
+                <span className="text-faint">{item.reason === "price-sample-cap" ? "Outside price sample" : "Analysis cap"}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
       ) : null}
       {!compact ? <WalletCard report={report} /> : null}
       {report.hiddenZeroAccounts > 0 ? (
         <p className="text-xs text-faint">
-          {report.hiddenZeroAccounts} zero-balance token accounts are hidden. They stay available in wallet forensics. They are not counted as holdings.
+          {report.hiddenZeroAccounts} zero-balance token accounts are hidden from holdings. They stay available in wallet forensics.
         </p>
       ) : null}
-      {report.skippedMints > 0 ? (
-        <p className="text-xs text-amber">{report.skippedMints} additional mints were not scored in this pass so the scan stays bounded.</p>
+      {report.coverage.failed.length ? (
+        <ul className="grid gap-1 text-xs text-amber">
+          {report.coverage.failed.map((item) => (
+            <li key={item.name}>
+              {item.name}: {item.detail}
+            </li>
+          ))}
+        </ul>
       ) : null}
     </div>
   );
@@ -177,11 +227,15 @@ function AssetList({ assets }: { assets: AssetRecord[] }) {
                 <span className="truncate">
                   {asset.symbol} · {asset.balanceUi ?? "—"}
                 </span>
-                <span>{asset.price.freshness === "unpriced" ? "UNPRICED" : unitPrice(asset.price.usd)}</span>
+                <span>{asset.valueUsd == null ? "UNPRICED" : unitPrice(asset.price.usd)}</span>
+              </span>
+              <span className="mt-1 flex items-center justify-between gap-2 text-xs text-faint">
+                <span>{asset.price.freshness === "live" && asset.price.change24h != null ? `24h ${signedPct(asset.price.change24h)}` : "24h withheld"}</span>
+                <AlertDot asset={asset} />
               </span>
               <span className="mt-2 flex items-center justify-between gap-2">
                 <ScorePill asset={asset} />
-                <AlertDot asset={asset} />
+                <span className="text-xs text-muted">{asset.score.classification}</span>
               </span>
             </span>
           </Link>
@@ -194,19 +248,15 @@ function AssetList({ assets }: { assets: AssetRecord[] }) {
 function ScorePill({ asset }: { asset: AssetRecord }) {
   const value = asset.score.value;
   const tone = value == null ? "text-faint" : value >= 75 ? "text-good" : value >= 50 ? "text-amber" : "text-ember";
-  return (
-    <span className={`font-mono text-xs ${tone}`}>
-      {value == null ? "INCOMPLETE" : value} · {asset.score.classification}
-    </span>
-  );
+  return <span className={`font-mono text-xs ${tone}`}>{value == null ? "INCOMPLETE" : value}</span>;
 }
 
 function AlertDot({ asset }: { asset: AssetRecord }) {
   if (asset.alerts.critical > 0) return <span className="text-xs font-semibold text-ember">Critical</span>;
-  if (asset.alerts.high > 0) return <span className="text-xs font-semibold text-ember">Alert</span>;
+  if (asset.alerts.high > 0) return <span className="text-xs font-semibold text-ember">High</span>;
   if (asset.alerts.medium > 0) return <span className="text-xs text-amber">Review</span>;
   if (asset.price.freshness === "unpriced") return <span className="text-xs text-faint">Unpriced</span>;
-  return <span className="text-xs text-faint">{signedPct(asset.price.change24h)}</span>;
+  return <span className="text-xs text-good">Clear</span>;
 }
 
 function Metric({ label, value, tone = "text-fg" }: { label: string; value: string; tone?: string }) {
@@ -216,6 +266,30 @@ function Metric({ label, value, tone = "text-fg" }: { label: string; value: stri
       <div className={`font-mono text-lg ${tone}`}>{value}</div>
     </div>
   );
+}
+
+function Freshness({ report, now, fetchedAt }: { report: PortfolioReport; now: number; fetchedAt: number | null }) {
+  const next = fetchedAt == null ? null : Math.max(0, Math.ceil((fetchedAt + 60_000 - now) / 1000));
+  const priceAge = report.timing.priceObservedAt ? ageSeconds(report.timing.priceObservedAt, now) : null;
+  const metaAge = report.timing.metadataObservedAt ? ageSeconds(report.timing.metadataObservedAt, now) : null;
+  return (
+    <dl className="mt-4 grid gap-1 text-xs text-faint sm:grid-cols-2">
+      <Row label="Last scan" value={new Date(report.checkedAt).toLocaleTimeString()} />
+      <Row label="Slot" value={report.slot == null ? "UNKNOWN" : String(report.slot)} />
+      <Row label="Price age" value={priceAge == null ? "UNKNOWN" : `${priceAge}s`} />
+      <Row label="Metadata age" value={metaAge == null ? "UNKNOWN" : `${metaAge}s`} />
+      <Row label="RPC" value={report.timing.rpcStatus} />
+      <Row label="Next refresh" value={next == null ? "—" : `${next}s`} />
+      <Row label="Scan duration" value={`${Math.round(report.timing.durationMs / 100) / 10}s`} />
+      <Row label="Security" value={report.portfolioScore.status} />
+    </dl>
+  );
+}
+
+function ageSeconds(iso: string, now: number) {
+  const delta = now - new Date(iso).getTime();
+  if (!Number.isFinite(delta)) return null;
+  return Math.max(0, Math.round(delta / 1000));
 }
 
 function WalletCard({ report }: { report: PortfolioReport }) {

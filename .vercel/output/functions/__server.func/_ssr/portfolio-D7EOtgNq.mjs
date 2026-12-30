@@ -1,0 +1,36 @@
+import { t as ConnectPanel } from "./connect-panel-KNuW7fDj.mjs";
+import { a as usePortfolio, n as PortfolioBrowser, r as PortfolioSummary } from "./use-portfolio-WnAWmhOf.mjs";
+import { d as useWallet, t as Shell } from "./shell-C139Jpwq.mjs";
+import { t as useSession } from "./store-BaUgc9zO.mjs";
+import { S as require_jsx_runtime } from "../_libs/@tanstack/react-router+[...].mjs";
+// node_modules/.nitro/vite/services/ssr/assets/portfolio-D7EOtgNq.js
+var import_jsx_runtime = require_jsx_runtime();
+function PortfolioPage() {
+	const wallet = useWallet().wallet;
+	const address = useSession((s) => s.manualAddress) ?? wallet;
+	const scan = usePortfolio(address);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Shell, { children: [
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+			className: "kicker",
+			children: "Portfolio"
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+			className: "mt-2 text-2xl font-semibold",
+			children: "Every asset from one read"
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+			className: "mt-2 max-w-xl text-sm text-muted",
+			children: "Balances come from finalized Solana RPC. Prices come from Jupiter. Scores are calculated here."
+		}),
+		!address ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ConnectPanel, {}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PortfolioSummary, {
+			report: scan.report,
+			phase: scan.phase,
+			error: scan.error,
+			onRefresh: scan.refresh,
+			now: scan.now,
+			fetchedAt: scan.fetchedAt,
+			preview: scan.preview
+		}), scan.report?.ok ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PortfolioBrowser, { report: scan.report }) : null] })
+	] });
+}
+export { PortfolioPage as component };

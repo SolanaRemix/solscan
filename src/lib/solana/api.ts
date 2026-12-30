@@ -62,6 +62,10 @@ export const scanPortfolio = createServerFn({ method: "POST" })
   .validator(Portfolio)
   .handler(async ({ data }) => (await portfolio()).scanPortfolio(data.address));
 
+export const previewPortfolio = createServerFn({ method: "POST" })
+  .validator(Portfolio)
+  .handler(async ({ data }) => (await portfolio()).previewPortfolio(data.address));
+
 export const inspectMint = createServerFn({ method: "POST" })
   .validator(Inspect)
   .handler(async ({ data }) => (await portfolio()).inspectMint(data.mint));

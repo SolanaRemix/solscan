@@ -1,5 +1,5 @@
 import { s as __toESM } from "../_runtime.mjs";
-import { Jt as require_react } from "./@tanstack/react-router+[...].mjs";
+import { n as require_react } from "./@emotion/react+[...].mjs";
 // node_modules/lucide-react/dist/esm/shared/src/utils.js
 var import_react = /* @__PURE__ */ __toESM(require_react());
 /**
@@ -73,16 +73,6 @@ var createLucideIcon = (iconName, iconNode) => {
 	Component.displayName = toPascalCase(iconName);
 	return Component;
 };
-/**
-* @license lucide-react v0.510.0 - ISC
-*
-* This source code is licensed under the ISC license.
-* See the LICENSE file in the root directory of this source tree.
-*/
-var Hexagon = createLucideIcon("hexagon", [["path", {
-	d: "M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z",
-	key: "yt0hxn"
-}]]);
 /**
 * @license lucide-react v0.510.0 - ISC
 *
@@ -201,4 +191,4 @@ var Wallet = createLucideIcon("wallet", [["path", {
 	d: "M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4",
 	key: "xoc0q4"
 }]]);
-export { Radar as a, Search as i, TriangleAlert as n, House as o, Settings as r, Hexagon as s, Wallet as t };
+export { Radar as a, Search as i, TriangleAlert as n, House as o, Settings as r, Wallet as t };

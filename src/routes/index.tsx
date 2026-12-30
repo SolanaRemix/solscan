@@ -10,21 +10,24 @@ import { useWallet } from "@/components/solscan/use-wallet";
 export const Route = createFileRoute("/")({ component: Home });
 
 function Home() {
-  const wallet = useSession((s) => s.wallet);
-  const walletName = useSession((s) => s.walletName);
   const manual = useSession((s) => s.manualAddress);
   const setManual = useSession((s) => s.setManualAddress);
-  const { disconnect } = useWallet();
+  const { wallet, walletName, disconnect } = useWallet();
   const address = manual ?? wallet;
   const scan = usePortfolio(address);
   const mode = manual ? "Read-only address" : walletName ? `Connected ${walletName}` : null;
 
   return (
     <Shell>
-      <p className="kicker">SOLSCAN</p>
-      <h1 className="mt-2 max-w-xl text-3xl font-semibold leading-tight">Your Solana portfolio. One connection.</h1>
-      <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">
-        Connect a wallet and SOLSCAN discovers the assets, prices, and risks. Missing data stays unknown. This is not the Solscan block explorer.
+      <div className="flex items-center gap-3">
+        <img src="/favicon.svg" alt="" width={44} height={44} className="size-11" />
+        <div>
+          <p className="kicker">SOLSCAN</p>
+          <h1 className="text-2xl font-semibold leading-tight">Scan the wallet. See the risk.</h1>
+        </div>
+      </div>
+      <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted">
+        Connect Jupiter, Phantom, or Solflare and the portfolio scan starts on its own. Prices are live. Scores stay independent. Missing data stays unknown.
       </p>
       {address && mode ? (
         <div className="mt-4 flex items-center justify-between gap-3">
@@ -45,7 +48,16 @@ function Home() {
         </div>
       ) : null}
       {address ? (
-        <PortfolioSummary report={scan.report} phase={scan.phase} error={scan.error} onRefresh={scan.refresh} compact />
+        <PortfolioSummary
+          report={scan.report}
+          phase={scan.phase}
+          error={scan.error}
+          onRefresh={scan.refresh}
+          compact
+          now={scan.now}
+          fetchedAt={scan.fetchedAt}
+          preview={scan.preview}
+        />
       ) : (
         <ConnectPanel />
       )}

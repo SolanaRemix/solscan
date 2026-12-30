@@ -5,33 +5,27 @@ VERIFIED means a live response or simulation was observed, not merely that code 
 
 | Feature | Status | Evidence | Blocker |
 | --- | --- | --- | --- |
-| V2 connect / paste address, then auto scan | VERIFIED | Browser scan of `9AhKqL…` rendered BonkEarn, USDC, JUP, and PENGU with logos, balances, and scores. No console errors | Injected Phantom is not present in this browser, so the extension popup was not clicked |
-| SPL + Token-2022 discovery | VERIFIED | Same wallet: 129 SPL accounts, 16 Token-2022, 8 zero-balance accounts hidden | — |
-| Native SOL separate from wSOL | VERIFIED | 0.216966553 SOL priced from Jupiter, not added into a wSOL balance | — |
-| Jupiter Token API V2 + Price API V3 | VERIFIED | BONK name, icon, holders 30.3%, liquidity about $5.39M. Price API block id present. `organicScore` stored as null | — |
-| Independent asset score | TESTED | Unit tests plus live BONK score 97 with mint and freeze revoked. Active mint authority lowers the score in `src/engine/scoring/score.test.ts` | Heuristic, not a guarantee |
-| Value-weighted portfolio score | TESTED | Unit test: a $1 critical token does not pull a $10,000 position down to the average. Live wallet scored from priced rows only | — |
-| Unpriced and empty wallets | VERIFIED | Fresh keypair: 0 lamports, 0 assets, status `empty`. Invalid address rejected | — |
-| Alerts with evidence | VERIFIED | BonkEarn transfer-fee extension surfaced as a finding. Issuer authorities on USDC stayed informational | — |
-| Asset investigation | VERIFIED | BonkEarn detail showed mint, copy control, explorer link, breakdown, and evidence | — |
-| Wallet history window | VERIFIED | 12 signatures, age stated as a lower bound, one non-core program id labeled as an observation | Not a full cluster |
-| App shell, mobile nav, token scanner | VERIFIED | Home, Scan, Portfolio, Radar, Settings. Prior scanner, radar, NFT, and cleanup paths kept | — |
-| Token mint read (authorities, supply, program) | VERIFIED | BONK and USDC via mainnet-beta | — |
-| Metadata name / mutable flag | TESTED | BONK "Bonk" mutable true on the scanner path | Collection byte walk stays UNKNOWN |
-| Holder distribution on the scanner | TESTED | RugCheck top holders for BONK | USDC percents can be absent; category stays UNKNOWN |
-| DexScreener liquidity | VERIFIED | Prior BONK Orca probe | Scanner only. Portfolio uses Jupiter |
-| Independent scanner score | TESTED | Prior BONK 94, Mad Lads 36 | — |
-| NFT keep / review / high-risk | TESTED | Mad Lads supply 1, decimals 0 | No invented floor |
-| Empty-account preview | TESTED | Simulated close of 2 real empty accounts. Service fee 0 | — |
-| User-signed submit | IMPLEMENTED | Server allowlists CloseAccount only | Needs a wallet in the user's browser |
-| Wallet connect adapters | IMPLEMENTED | Phantom, Solflare, Backpack, injected provider. Mobile deep links on narrow screens | Popup not exercised here |
-| Radar profiles and boosts | TESTED | Prior 40 Solana rows | No streaming indexer |
-| Admin RBAC, fee writes, denylist edits | BLOCKED | Operator page is read-only. Denylist is empty on purpose | No accounts |
-| Helius DAS | BLOCKED | Not required for the portfolio scan | NFT inventory uses mint supply, not compressed DAS |
-| Shared database | BLOCKED | Scan history and the last public address are `localStorage` | See DATABASE_SCHEMA.md |
+| Jupiter Unified Wallet Kit | INTEGRATED | `@jup-ag/wallet-adapter@0.2.6` is the only connection state. Desktop preview opened the kit modal with Jupiter, Phantom, Solflare, Backpack, and other Wallet Standard rows. No seed phrase is requested. | This browser has no injected wallet, so an approval popup was not completed |
+| Jupiter Mobile / WalletConnect | IMPLEMENTED | `@jup-ag/jup-mobile-adapter@0.0.2` plus Reown AppKit `1.8.15` mount only when `VITE_REOWN_PROJECT_ID` is set. The preview has no project ID and says so. No ID was invented. | Host must supply the Reown project ID before QR pairing can be tested |
+| iOS / Android wallet approval | BLOCKED | Deep links to Phantom and Solflare stay on narrow screens. Return URL is the current origin. | No physical device and no Reown project in this environment |
+| Automatic portfolio scan | VERIFIED | Pasting `9AhKqL…Zrsbkw` started the scan with no second click. Result: about $54,150, slot 487932298, 138 discovered, 138 analyzed, RPC ok, scan 9.3s | — |
+| Value ranking, not raw balances | TESTED | `src/engine/portfolio/rank.test.ts`. A 9-decimal dust balance no longer outranks a smaller raw amount with a higher USD value | — |
+| Remaining / unpriced / failed counts | VERIFIED | Same wallet: remaining 0, unpriced 119, unsupported 0, failed 1. Unpriced rows stay visible and are not called safe | — |
+| Live timers | VERIFIED | The same screen showed last scan time, slot, price age, RPC status, next refresh countdown, and scan duration. The one-second clock does not send a request | Metadata age is unknown when the token API batch fails |
+| 60s refresh | IMPLEMENTED | Visibility-aware scheduler in `use-portfolio.ts`. Hidden tabs do not poll. Wallet changes cancel the in-flight client update | A full hidden-tab cycle was not waited out |
+| Independent scores | VERIFIED | Gauge 95, low detected risk, confidence 59%. High finding on MMYRO named an active mint authority. Jupiter organic score is still stored as null | Heuristic, not a guarantee |
+| Cleanup signing through the adapter | IMPLEMENTED | Wallet forensics calls `signTransaction` from the unified wallet context. Server still allowlists CloseAccount only | No wallet was connected, so nothing was signed or broadcast |
+| Purple / pink system | VERIFIED | `src/styles.css` tokens. Preview screenshots show the dark glass shell, purple-pink connect button, and lavender kickers | — |
+| Navigation | VERIFIED | Home, Scan, Portfolio, Radar, Settings. Forensics and NFT stay linked from Settings | — |
+| PWA shell | INTEGRATED | Existing Grok manifest, apple touch icon, and theme color remain. Settings states that a browser install is not store approval | Store listing is out of scope |
+| RPC fallback and dedupe | IMPLEMENTED | `SOLANA_RPC_URL` and `SOLANA_RPC_FALLBACK` are server-only. Public endpoints remain the fallback. In-flight RPC calls are deduped | A forced outage was not simulated in this pass |
+| Admin RBAC, fee writes, denylist edits | BLOCKED | Operator page is read-only | No accounts |
+| Helius DAS | BLOCKED | Not required | Compressed NFT inventory is not claimed |
+| Shared database | BLOCKED | History and the last pasted address stay in `localStorage` | See DATABASE_SCHEMA.md |
 
 ## Source map
 
+- Wallet kit: `src/components/solscan/wallet-kit.tsx`, `wallet-kit-live.tsx`, `wallet-state.tsx`
 - Portfolio engine: `src/engine/portfolio`, `security`, `scoring`, `pricing`, `metadata`, `token`, `wallet`
 - Portfolio UI: `src/routes/index.tsx`, `src/routes/portfolio.tsx`, `src/routes/asset.tsx`
 - Existing scanner: `src/lib/solana/*`, `src/routes/scan.tsx`, `src/routes/wallet.tsx`
