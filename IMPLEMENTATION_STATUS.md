@@ -38,6 +38,7 @@ VERIFIED means a live response or simulation was observed, not merely that code 
 | Watchlist | IMPLEMENTED | Mints saved in this browser from a token page. No push alert | — |
 | Scan reuse | IMPLEMENTED | A fresh report stays in the tab for 60 seconds across page changes. Wallet changes still drop it | Not a shared database |
 | Single-mint price check | IMPLEMENTED | Opening a mint calls DexScreener once when Jupiter priced it | — |
+| Production host | BLOCKED | `d2ca31c` is on `main`. Right after that push, https://solscan.grok.me still showed Overview, Portfolio, Security, NFTs, Accounts, and no Desk. It also said WalletConnect QR is available, which this build does not claim without a Reown project ID | The host has not served this commit |
 
 ## Source map
 
