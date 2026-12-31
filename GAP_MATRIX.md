@@ -17,7 +17,7 @@ Statuses mean what they say. A rendered page is not VERIFIED.
 | Sources | Provider states from the last scan | INTEGRATED | Birdeye not configured |
 | Settings | Rules, fees, links | INTEGRATED | — |
 | Admin | Read-only health | BLOCKED | No accounts, so no operator writes |
-| Wallet connect | Jupiter wallet kit | INTEGRATED | Reown project ID missing, so QR is off |
+| Wallet connect | Jupiter wallet kit. A report is shown only when its address matches the address on screen. Token details do not reuse another wallet's cached balance | INTEGRATED | Reown project ID missing, so QR is off. A phone approval was not completed here |
 | Shared tape | SOL, WBTC, WETH on every page | INTEGRATED | Polled. Status is DELAYED, STALE, or OFFLINE. Never LIVE |
 | Images | HTTPS, IPFS, and Arweave rewrite, letter fallback on error | TESTED | A failed image is not called resolved |
 | Persistent index | Not built | BLOCKED | No shared database. A 60-second tab cache is not a worker |

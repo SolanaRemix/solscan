@@ -1,17 +1,16 @@
 import { useEffect, useState } from "react";
 import type { AssetRecord, PortfolioPreview, PortfolioReport } from "@/engine/types";
-import { shouldApplyReport } from "@/engine/scoring/quantum";
+import { shouldApplyReport, visibleReport } from "@/engine/scoring/quantum";
 import { previewPortfolio, scanPortfolio } from "@/lib/solana/api";
 
 const CACHE = new Map<string, { at: number; report: PortfolioReport }>();
 const REFRESH_MS = 60_000;
 
-export function peekAsset(mint: string): AssetRecord | null {
-  for (const entry of CACHE.values()) {
-    const hit = entry.report.assets.find((asset) => asset.mint === mint);
-    if (hit) return hit;
-  }
-  return null;
+export function peekAsset(address: string | null, mint: string): AssetRecord | null {
+  if (!address) return null;
+  const hit = CACHE.get(address);
+  if (!hit || hit.report.address !== address) return null;
+  return hit.report.assets.find((asset) => asset.mint === mint) ?? null;
 }
 
 function freshCache(address: string | null) {
@@ -130,11 +129,15 @@ export function usePortfolio(address: string | null) {
     };
   }, [address, tick]);
 
+  const shown = visibleReport(address, report);
+  const shownPhase =
+    !address ? "idle" : shown ? phase : phase === "error" && !report ? "error" : "loading";
+
   return {
-    report,
-    preview,
-    phase,
-    error,
+    report: shown,
+    preview: shown ? preview : null,
+    phase: shownPhase,
+    error: shown || (phase === "error" && !report) ? error : null,
     now,
     fetchedAt,
     refresh: () => {

@@ -97,6 +97,9 @@ export function HoldingRow({ asset, windowId, now }: { asset: AssetRecord; windo
             </div>
           </div>
           <PressureScale market={asset.market} windowId={windowId} now={now} />
+          <p className="mt-1 text-xs text-faint">
+            Liquidity {asset.metadata.liquidityUsd == null ? "UNAVAILABLE" : money(asset.metadata.liquidityUsd)} · exit quote unavailable
+          </p>
         </div>
       </div>
       <button type="button" className="btn btn-ghost mt-2 w-full" aria-expanded={open} onClick={() => setOpen((value) => !value)}>

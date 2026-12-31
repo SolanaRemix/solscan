@@ -38,13 +38,15 @@ function WalletPage() {
       return;
     }
     let dead = false;
-    setLoading(true);
-    setError(null);
+    setReport(null);
+    setSelected([]);
     setPlan(null);
     setResult(null);
+    setLoading(true);
+    setError(null);
     void fetchWallet({ data: { address } })
       .then((data) => {
-        if (dead) return;
+        if (dead || data.address !== address) return;
         setReport(data);
         setSelected(data.emptyAccounts.map((row) => row.pubkey));
         if (data.ok) {
@@ -128,7 +130,7 @@ function WalletPage() {
       {loading ? <p className="mt-4 text-sm text-cyan">Reading balance, token accounts, and a short signature window…</p> : null}
       {error ? <p className="mt-4 text-sm text-ember">{error}</p> : null}
 
-      {report ? (
+      {report && report.address === address ? (
         <div className="mt-4 flex flex-col gap-4">
           {!report.ok ? <p className="text-sm text-ember">{report.error} No fake balance was substituted.</p> : null}
           <section className="grid gap-3 sm:grid-cols-3">

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { AssetRecord, PortfolioReport } from "../types.ts";
-import { nftStance, quantumGauges, shouldApplyReport } from "./quantum.ts";
+import { nftStance, quantumGauges, shouldApplyReport, visibleReport } from "./quantum.ts";
 
 function asset(partial: Partial<AssetRecord> & Pick<AssetRecord, "mint" | "valueUsd" | "kind">): AssetRecord {
   return {
@@ -103,6 +103,9 @@ describe("quantum gauges", () => {
     assert.equal(shouldApplyReport("A", "B", false), false);
     assert.equal(shouldApplyReport("A", "A", true), false);
     assert.equal(shouldApplyReport("A", "A", false), true);
+    assert.equal(visibleReport("B", { address: "A" }), null);
+    assert.equal(visibleReport(null, { address: "A" }), null);
+    assert.equal(visibleReport("A", { address: "A" })?.address, "A");
   });
 
   it("does not invent an NFT sale price", () => {

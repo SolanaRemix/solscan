@@ -182,3 +182,8 @@ export function nftStance(asset: AssetRecord): { label: string; reason: string }
 export function shouldApplyReport(expected: string, actual: string, cancelled: boolean) {
   return !cancelled && expected === actual;
 }
+
+export function visibleReport<T extends { address: string }>(address: string | null, report: T | null): T | null {
+  if (!address || !report || report.address !== address) return null;
+  return report;
+}

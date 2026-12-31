@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import { AssetInvestigation } from "@/components/solscan/portfolio-view";
 import { Shell } from "@/components/solscan/shell";
 import { peekAsset } from "@/components/solscan/use-portfolio";
+import { useSession } from "@/components/solscan/store";
+import { useWallet } from "@/components/solscan/use-wallet";
 import type { AssetRecord } from "@/engine/types";
 import { fetchMintActivity, inspectMint } from "@/lib/solana/api";
 import type { MintActivity } from "@/lib/solana/types";
@@ -19,27 +21,43 @@ export const Route = createFileRoute("/asset")({
 
 function AssetPage() {
   const { mint } = Route.useSearch();
-  const [asset, setAsset] = useState<AssetRecord | null>(() => (mint ? peekAsset(mint) : null));
+  const manual = useSession((s) => s.manualAddress);
+  const { wallet } = useWallet();
+  const owner = manual ?? wallet;
+  const [asset, setAsset] = useState<AssetRecord | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [history, setHistory] = useState<MintActivity | null>(null);
 
   useEffect(() => {
     if (!mint || mint === "SOL") return;
-    const cached = peekAsset(mint);
-    if (cached) setAsset(cached);
-    else {
+    let cancel = false;
+    const cached = peekAsset(owner, mint);
+    if (cached) {
+      setAsset(cached);
+      setError(null);
+    } else {
       setAsset(null);
       void inspectMint({ data: { mint } })
         .then((result) => {
+          if (cancel) return;
           if ("score" in result) setAsset(result);
           else setError(result.error);
         })
-        .catch((err: unknown) => setError(err instanceof Error ? err.message : "Could not read this mint."));
+        .catch((err: unknown) => {
+          if (!cancel) setError(err instanceof Error ? err.message : "Could not read this mint.");
+        });
     }
     void fetchMintActivity({ data: { mint } })
-      .then(setHistory)
-      .catch(() => setHistory(null));
-  }, [mint]);
+      .then((rows) => {
+        if (!cancel) setHistory(rows);
+      })
+      .catch(() => {
+        if (!cancel) setHistory(null);
+      });
+    return () => {
+      cancel = true;
+    };
+  }, [mint, owner]);
 
   return (
     <Shell>
