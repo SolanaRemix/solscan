@@ -2,13 +2,15 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { Hexagon, KeyRound, LayoutDashboard, LayoutGrid, Settings, Shield, Wallet } from "lucide-react";
 import { useEffect } from "react";
 import { cn } from "@/lib/cn";
-import { short } from "./format";
+import { short, money, signedPct, ago } from "./format";
 import { useSession } from "./store";
+import { useTicker } from "./use-ticker";
 import { useWallet } from "./use-wallet";
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = useRouterState({ select: (s) => s.location.pathname });
   const { ready, wallet, walletName, busy, connect, disconnect, error } = useWallet();
+  const ticker = useTicker();
 
   useEffect(() => {
     void useSession.persist.rehydrate();
@@ -57,6 +59,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
         {error ? <p className="px-4 pt-3 text-sm text-amber">{error}</p> : null}
+        <div className="border-b border-line bg-void px-4 py-2">
+          <MarketStrip rows={ticker.rows} error={ticker.error} />
+        </div>
         <main className="page-enter mx-auto w-full max-w-6xl px-4 py-5 pb-dock lg:pb-10">{children}</main>
       </div>
 
@@ -69,6 +74,28 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <MobileAccount active={path === "/wallet"} />
         </div>
       </nav>
+    </div>
+  );
+}
+
+function MarketStrip({ rows, error }: { rows: { symbol: string; mint: string; usd: number | null; change24h: number | null; status: string; observedAt: string | null; source: string }[]; error: string | null }) {
+  return (
+    <div className="mx-auto flex w-full max-w-6xl gap-3 overflow-x-auto" aria-label="Market prices. Polled, not a live socket.">
+      {rows.length ? (
+        rows.map((row) => (
+          <div key={row.mint} className="min-w-28 shrink-0">
+            <p className="text-xs text-faint">
+              {row.symbol} · {row.status}
+            </p>
+            <p className="font-mono text-sm text-cyan">
+              {row.usd == null ? "—" : money(row.usd)} <span className={row.change24h != null && row.change24h < 0 ? "text-ember" : "text-good"}>{signedPct(row.change24h)}</span>
+            </p>
+            <p className="text-xs text-faint">{row.observedAt ? ago(row.observedAt) : "—"} · {row.source}</p>
+          </div>
+        ))
+      ) : (
+        <p className="text-sm text-muted">{error ?? "Waiting for Jupiter. Not marked live."}</p>
+      )}
     </div>
   );
 }

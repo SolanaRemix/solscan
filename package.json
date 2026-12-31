@@ -16,7 +16,7 @@
     "preview:stop": "node scripts/preview.mjs stop",
     "typecheck": "tsc --noEmit",
     "check:auth": "node scripts/check-auth-invariant.mjs",
-    "test": "node --test 'scripts/**/*.test.mjs' && node --experimental-strip-types --test src/lib/app-data/app-data.test.ts src/lib/app-data/readiness-schedule.test.ts src/lib/auth/gate-identity.test.ts src/lib/auth/sign-in-gate.test.ts src/lib/preview-path-prefix.test.ts src/engine/portfolio/rank.test.ts src/engine/scoring/score.test.ts src/engine/scoring/quantum.test.ts src/engine/scoring/wealth.test.ts src/engine/pricing/confidence.test.ts src/engine/pricing/pressure.test.ts src/engine/pricing/liquidity.test.ts",
+    "test": "node --test 'scripts/**/*.test.mjs' && node --experimental-strip-types --test src/lib/app-data/app-data.test.ts src/lib/app-data/readiness-schedule.test.ts src/lib/auth/gate-identity.test.ts src/lib/auth/sign-in-gate.test.ts src/lib/preview-path-prefix.test.ts src/engine/portfolio/rank.test.ts src/engine/scoring/score.test.ts src/engine/scoring/quantum.test.ts src/engine/scoring/wealth.test.ts src/engine/pricing/confidence.test.ts src/engine/pricing/pressure.test.ts src/engine/pricing/liquidity.test.ts src/engine/media.test.ts",
     "lint": "eslint .",
     "format": "prettier --write ."
   },

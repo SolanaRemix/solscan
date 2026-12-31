@@ -38,7 +38,8 @@ VERIFIED means a live response or simulation was observed, not merely that code 
 | Watchlist | IMPLEMENTED | Mints saved in this browser from a token page. No push alert | — |
 | Scan reuse | IMPLEMENTED | A fresh report stays in the tab for 60 seconds across page changes. Wallet changes still drop it | Not a shared database |
 | Market-supported total | TESTED | Confirmed wealth is only VERIFIED or CROSS-CHECKED. Thin pools, disputed prices, denylisted mints, and NFT quotes stay out of that figure. Balances use integer raw amounts and on-chain decimals | An executable swap quote is not requested, so exit value stays unavailable |
-| Second price source | INTEGRATED | Up to 24 largest positions are checked on DexScreener. GeckoTerminal is called only when DexScreener has no price. The rest stay SINGLE SOURCE | Birdeye is still not configured |
+| Shared market tape | INTEGRATED | Every page shows SOL, WBTC, and WETH from the same Jupiter poll. The status is DELAYED, STALE, or OFFLINE | Not a websocket, so it is not labeled LIVE |
+| Image addresses | TESTED | `resolveMediaUrl` accepts https, ipfs, and arweave. Broken loads fall back to letters. No substitute image is used | — |
 | Production host | BLOCKED | `d2ca31c` is on `main`. Right after that push, https://solscan.grok.me still showed Overview, Portfolio, Security, NFTs, Accounts, and no Desk. It also said WalletConnect QR is available, which this build does not claim without a Reown project ID | The host has not served this commit |
 
 ## Source map

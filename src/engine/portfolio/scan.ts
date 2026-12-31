@@ -1,5 +1,6 @@
 import { RECOGNIZED_MINTS } from "../../lib/solana/known.ts";
 import { cached } from "../../lib/solana/rpc.server.ts";
+import { resolveMediaUrl } from "../media.ts";
 import { getTokenMetas, metaObservedAt, type JupiterToken } from "../metadata/jupiter.ts";
 import { classifyPrice } from "../pricing/confidence.ts";
 import { marketTape } from "../pricing/pressure.ts";
@@ -366,14 +367,7 @@ function countAlerts(findings: AssetRecord["findings"]): AssetRecord["alerts"] {
 }
 
 function safeIcon(value: unknown) {
-  if (typeof value !== "string" || !value.startsWith("https://")) return null;
-  try {
-    const url = new URL(value);
-    if (url.username || url.password) return null;
-    return url.toString();
-  } catch {
-    return null;
-  }
+  return typeof value === "string" ? resolveMediaUrl(value) : null;
 }
 
 function roundUsd(value: number) {

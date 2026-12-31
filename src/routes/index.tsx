@@ -3,7 +3,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ConnectPanel } from "@/components/solscan/connect-panel";
 import { ago, money, short, signedPct } from "@/components/solscan/format";
 import type { AssetRecord } from "@/engine/types";
-import type { TickerRow } from "@/engine/pricing/ticker";
 import { QuantumOverview } from "@/components/solscan/quantum-overview";
 import { Shell } from "@/components/solscan/shell";
 import { useTicker } from "@/components/solscan/use-ticker";
@@ -29,7 +28,7 @@ function Home() {
         <h1 className="text-2xl font-semibold leading-tight">Overview</h1>
         <p className="text-xs text-faint">{ticker.rows[0]?.status ?? "DELAYED"}</p>
       </div>
-      <Tape rows={ticker.rows} assets={scan.report?.assets ?? []} now={scan.now} error={ticker.error} />
+      <Tape assets={scan.report?.assets ?? []} now={scan.now} />
       {address && mode ? (
         <div className="mt-4 flex items-center justify-between gap-3">
           <p className="min-w-0 text-sm text-muted">
@@ -77,23 +76,19 @@ function Home() {
   );
 }
 
-function Tape({ rows, assets, now, error }: { rows: TickerRow[]; assets: AssetRecord[]; now: number; error: string | null }) {
-  const seen = new Set(rows.map((row) => row.symbol));
+function Tape({ assets, now }: { assets: AssetRecord[]; now: number }) {
   const extras = assets
-    .filter((asset) => asset.kind !== "nft" && asset.symbol && !seen.has(asset.symbol) && (asset.valueUsd != null || asset.price.change24h != null))
+    .filter((asset) => asset.kind !== "nft" && asset.symbol && asset.symbol !== "SOL" && (asset.valueUsd != null || asset.price.change24h != null))
     .slice()
     .sort((a, b) => Math.abs(b.price.change24h ?? 0) - Math.abs(a.price.change24h ?? 0))
     .slice(0, 4);
+  if (!extras.length) return null;
   return (
     <section className="card mt-4 overflow-hidden p-3">
       <div className="flex gap-3 overflow-x-auto">
-        {rows.map((row) => (
-          <Chip key={row.mint} symbol={row.symbol} usd={row.usd} change={row.change24h} status={row.status} when={row.observedAt ? ago(row.observedAt) : "—"} />
-        ))}
         {extras.map((asset) => (
           <Chip key={asset.mint} symbol={asset.symbol} usd={asset.price.usd} change={asset.price.change24h} status={holdingStatus(asset, now)} when={asset.price.observedAt ? ago(asset.price.observedAt) : "—"} />
         ))}
-        {!rows.length && !extras.length ? <p className="text-sm text-muted">{error ?? "Waiting for Jupiter…"}</p> : null}
       </div>
     </section>
   );
